@@ -32,6 +32,7 @@ import { SearchModal } from './SearchModal';
 import { OrderConfirmationModal } from './OrderConfirmationModal';
 import { SizeChooserModal } from './SizeChooserModal';
 import { Footer } from './Footer';
+import { ImageGallery } from './ImageGallery';
 import { productService } from '../services/productService';
 import { realtime } from '../services/realtimeService';
 import { Perfume, CartItem, CheckoutFormData, OrderItem } from '../types';
@@ -351,6 +352,7 @@ export default function App() {
               </div>
             )}
 
+            <ImageGallery />
 
           </div>
         )}
