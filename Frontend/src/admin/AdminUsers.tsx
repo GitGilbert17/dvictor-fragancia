@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/AdminUsers.tsx
+ * ARCHIVO: Frontend/src/admin/AdminUsers.tsx
  * QUÉ ES: Panel de gestión de usuarios administradores.
  *         EXCLUSIVO para el rol SuperAdmin (Dueño).
  * DÓNDE SE VE: Pestaña "Administradores" dentro de /admin cuando el usuario logueado es SuperAdmin.

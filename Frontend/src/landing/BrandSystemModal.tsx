@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/BrandSystemModal.tsx
+ * ARCHIVO: Frontend/src/landing/BrandSystemModal.tsx
  * QUÉ ES: Manual de identidad visual: logos, paleta, tipografías y reglas.
  * DÓNDE SE VE: Modal al pulsar "Logos" (Header) o "Identidad de Marca".
  * SE RENDERIZA DESDE: App.tsx (<BrandSystemModal ... />).
@@ -15,7 +15,7 @@
 
 import React, { useState } from 'react';
 import { X, Copy, Check, Sparkles, Layers, Palette, Type, Shield } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from '../components/BrandLogo';
 
 interface BrandSystemModalProps {
   isOpen: boolean;

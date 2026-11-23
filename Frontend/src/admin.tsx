@@ -10,8 +10,8 @@
 
 import React, { useState, useEffect } from 'react';
 import ReactDOM from 'react-dom/client';
-import { AdminPage } from './components/AdminPage';
-import { AdminLogin } from './components/AdminLogin';
+import { AdminPage } from './admin/AdminPage';
+import { AdminLogin } from './admin/AdminLogin';
 import { authService, AuthUser } from './services/authService';
 import './index.css';
 

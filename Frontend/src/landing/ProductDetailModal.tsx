@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/ProductDetailModal.tsx
+ * ARCHIVO: Frontend/src/landing/ProductDetailModal.tsx
  * QUÉ ES: Ficha completa del perfume (PDP): galería, tallas,
  *         cantidad, botón de bolsa y pirámide de notas.
  * DÓNDE SE VE: Modal que se abre al pulsar cualquier perfume.

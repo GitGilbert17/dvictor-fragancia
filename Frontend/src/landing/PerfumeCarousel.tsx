@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/PerfumeCarousel.tsx
+ * ARCHIVO: Frontend/src/landing/PerfumeCarousel.tsx
  * QUÉ ES: Carrusel auto-scrolling continuo de lujo responsive adaptado a cualquier
  *         dispositivo con sistema de Scroll Reveal mediante Intersection Observer.
  *         Animación fluida de fade-in + slide-up al entrar al viewport y
@@ -14,7 +14,7 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Flame, Eye, ShoppingBag } from 'lucide-react';
 import { Perfume } from '../types';
-import { Reveal } from './Reveal';
+import { Reveal } from '../components/Reveal';
 
 interface PerfumeCarouselProps {
   title: string;

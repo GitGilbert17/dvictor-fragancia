@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/Hero.tsx
+ * ARCHIVO: Frontend/src/landing/Hero.tsx
  * QUÉ ES: Banner principal ("Inicio") con slideshow cinematográfico automático.
  *         Las imágenes salen ÚNICAMENTE de los perfumes DESTACADOS que existen
  *         en el catálogo administrado (base de datos). Si no hay destacados con

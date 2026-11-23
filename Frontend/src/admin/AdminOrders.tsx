@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/AdminOrders.tsx
+ * ARCHIVO: Frontend/src/admin/AdminOrders.tsx
  * QUÉ ES: Panel de PEDIDOS del administrador.
  *         Muestra los pedidos que los clientes enviaron por WhatsApp (con sus
  *         perfumes) y permite CONFIRMARLOS con un botón: al confirmar, el

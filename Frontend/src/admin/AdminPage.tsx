@@ -9,7 +9,7 @@ import {
   Settings,
   ClipboardList,
 } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from '../components/BrandLogo';
 import { AdminProducts } from './AdminProducts';
 import { AdminOrders } from './AdminOrders';
 import { AdminUsers } from './AdminUsers';

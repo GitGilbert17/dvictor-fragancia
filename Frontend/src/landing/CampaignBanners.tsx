@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/CampaignBanners.tsx
+ * ARCHIVO: Frontend/src/landing/CampaignBanners.tsx
  * QUÉ ES: Sección "Fragancias Destacadas". Muestra TODOS los perfumes destacados
  *         (los que el Panel Admin marca como favoritos) usando el mismo formato
  *         de tarjeta grande con el botón "Explorar Fragancia". Se arma
@@ -11,7 +11,7 @@
 
 import React from 'react';
 import { Perfume } from '../types';
-import { Reveal } from './Reveal';
+import { Reveal } from '../components/Reveal';
 
 interface CampaignBannersProps {
   perfumes: Perfume[];

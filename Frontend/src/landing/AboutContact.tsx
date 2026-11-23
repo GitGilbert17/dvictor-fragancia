@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/AboutContact.tsx
+ * ARCHIVO: Frontend/src/landing/AboutContact.tsx
  * QUÉ ES: Historia de la marca, showroom, políticas, preguntas frecuentes y
  *         formulario de contacto (simulado, sin backend).
  * DÓNDE SE VE: Inicio → bloque 6 ("Sobre Nosotros") y pestaña "Showroom".
@@ -17,7 +17,7 @@
 
 import React, { useState } from 'react';
 import { MapPin, Phone, Mail, Clock, MessageCircle, ChevronDown, ShieldCheck, Truck, RotateCcw, Send, Check } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from '../components/BrandLogo';
 import { whatsappUrl } from '../config';
 
 export const AboutContact: React.FC = () => {

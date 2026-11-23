@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/OrderConfirmationModal.tsx
+ * ARCHIVO: Frontend/src/landing/OrderConfirmationModal.tsx
  * QUÉ ES: Recibo del pedido con número de orden, total, destino, método de
  *         pago y datos bancarios. Botón para confirmar por WhatsApp.
  * DÓNDE SE VE: Modal después de "Confirmar Pedido" en CartDrawer.
@@ -16,7 +16,7 @@
 import React from 'react';
 import { CheckCircle2, MessageCircle, ShieldCheck, Truck, Copy, Check, ArrowRight } from 'lucide-react';
 import { CheckoutFormData, OrderItem } from '../types';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from '../components/BrandLogo';
 import { whatsappUrl } from '../config';
 import { orderService } from '../services/orderService';
 

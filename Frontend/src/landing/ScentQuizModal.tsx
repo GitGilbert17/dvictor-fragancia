@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/ScentQuizModal.tsx
+ * ARCHIVO: Frontend/src/landing/ScentQuizModal.tsx
  * QUÉ ES: "Asesor Olfativo": quiz de 3 preguntas que recomienda 3 perfumes.
  * DÓNDE SE VE: Modal al pulsar "Asesor Olfativo" en Header o Footer.
  * SE RENDERIZA DESDE: App.tsx (<ScentQuizModal ... />).

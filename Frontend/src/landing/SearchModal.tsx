@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/SearchModal.tsx
+ * ARCHIVO: Frontend/src/landing/SearchModal.tsx
  * QUÉ ES: Búsqueda instantánea por nombre, casa, familia, género o notas.
  * DÓNDE SE VE: Modal al pulsar "Buscar fragancia..." en el Header.
  * SE RENDERIZA DESDE: App.tsx (<SearchModal ... />).

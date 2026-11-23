@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/Footer.tsx
+ * ARCHIVO: Frontend/src/landing/Footer.tsx
  * QUÉ ES: Pie de página con marca, navegación, colecciones y contacto/pagos.
  * DÓNDE SE VE: Al final de todas las páginas.
  * SE RENDERIZA DESDE: App.tsx (<Footer ... />).
@@ -15,8 +15,8 @@
  */
 
 import React from 'react';
-import { BrandLogo } from './BrandLogo';
-import { Reveal } from './Reveal';
+import { BrandLogo } from '../components/BrandLogo';
+import { Reveal } from '../components/Reveal';
 import { MapPin, Phone, Mail, Instagram, ShieldCheck } from 'lucide-react';
 
 interface FooterProps {

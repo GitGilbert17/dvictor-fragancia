@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/Header.tsx
+ * ARCHIVO: Frontend/src/landing/Header.tsx
  * QUÉ ES: Barra superior fija. Logo, menú de navegación, buscador,
  *         indicador de moneda, bolsa y menú móvil.
  * DÓNDE SE VE: Arriba de todas las páginas (sticky).
@@ -18,7 +18,7 @@
 
 import React, { useState } from 'react';
 import { ShoppingBag, Search, Menu, X } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from '../components/BrandLogo';
 
 interface HeaderProps {
   activeTab: string;

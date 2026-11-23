@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/AdminLogin.tsx
+ * ARCHIVO: Frontend/src/admin/AdminLogin.tsx
  * QUÉ ES: Pantalla de inicio de sesión para el Panel Administrativo.
  *         Diseño premium con el logo de la marca, inputs dorados y fondo
  *         oscuro consistente con la identidad visual de D' Victor.
@@ -10,7 +10,7 @@
 
 import React, { useState } from 'react';
 import { Eye, EyeOff, Lock, User, AlertCircle, Loader2 } from 'lucide-react';
-import { BrandLogo } from './BrandLogo';
+import { BrandLogo } from '../components/BrandLogo';
 
 interface AdminLoginProps {
   onLogin: (username: string, password: string) => Promise<boolean>;

@@ -5,7 +5,7 @@
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/App.tsx
+ * ARCHIVO: Frontend/src/landing/App.tsx
  * QUÉ ES: Componente raíz de la app. Guarda el estado global (carrito,
  *         pestaña activa, modales) y decide qué se renderiza.
  * DÓNDE SE VE: Toda la página (Inicio / Catálogo / Showroom) + modales.
@@ -21,20 +21,20 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { Check } from 'lucide-react';
-import { Header } from './components/Header';
-import { Hero } from './components/Hero';
-import { PerfumeCarousel } from './components/PerfumeCarousel';
-import { CampaignBanners } from './components/CampaignBanners';
-import { Catalog } from './components/Catalog';
-import { ProductDetailModal } from './components/ProductDetailModal';
-import { CartDrawer } from './components/CartDrawer';
-import { SearchModal } from './components/SearchModal';
-import { OrderConfirmationModal } from './components/OrderConfirmationModal';
-import { SizeChooserModal } from './components/SizeChooserModal';
-import { Footer } from './components/Footer';
-import { productService } from './services/productService';
-import { realtime } from './services/realtimeService';
-import { Perfume, CartItem, CheckoutFormData, OrderItem } from './types';
+import { Header } from './Header';
+import { Hero } from './Hero';
+import { PerfumeCarousel } from './PerfumeCarousel';
+import { CampaignBanners } from './CampaignBanners';
+import { Catalog } from './Catalog';
+import { ProductDetailModal } from './ProductDetailModal';
+import { CartDrawer } from './CartDrawer';
+import { SearchModal } from './SearchModal';
+import { OrderConfirmationModal } from './OrderConfirmationModal';
+import { SizeChooserModal } from './SizeChooserModal';
+import { Footer } from './Footer';
+import { productService } from '../services/productService';
+import { realtime } from '../services/realtimeService';
+import { Perfume, CartItem, CheckoutFormData, OrderItem } from '../types';
 
 // Límite de unidades para UNA presentación (ml). Cada ml se limita por
 // separado; `null`/`undefined` = sin límite definido.

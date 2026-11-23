@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/CartDrawer.tsx
+ * ARCHIVO: Frontend/src/landing/CartDrawer.tsx
  * QUÉ ES: Bolsa lateral + checkout dominicano en dos pasos.
  * DÓNDE SE VE: Panel derecho al pulsar "Bolsa" en el Header.
  * SE RENDERIZA DESDE: App.tsx (<CartDrawer ... />).

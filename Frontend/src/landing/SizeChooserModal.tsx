@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/SizeChooserModal.tsx
+ * ARCHIVO: Frontend/src/landing/SizeChooserModal.tsx
  * QUÉ ES: Selector rápido de presentación (ml). Cuando un perfume tiene varias
  *         presentaciones, al pulsar "Añadir" se abre este modal para que el
  *         cliente elija CUÁL desea comprar, mostrando el precio de cada ml.

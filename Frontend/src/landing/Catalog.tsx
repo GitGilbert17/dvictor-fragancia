@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/Catalog.tsx
+ * ARCHIVO: Frontend/src/landing/Catalog.tsx
  * QUÉ ES: Catálogo completo con buscador, filtros, orden y grid de tarjetas.
  * DÓNDE SE VE: Inicio → bloque 5 ("Catálogo") y pestaña "Catálogo".
  * SE RENDERIZA DESDE: App.tsx (dos veces).
@@ -18,7 +18,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { Search, SlidersHorizontal, ShoppingBag, Eye, RotateCcw, Check } from 'lucide-react';
 import { Perfume, PerfumeSize, FilterState, Gender, OlfactoryFamily } from '../types';
-import { Reveal } from './Reveal';
+import { Reveal } from '../components/Reveal';
 
 interface CatalogProps {
   perfumes: Perfume[];

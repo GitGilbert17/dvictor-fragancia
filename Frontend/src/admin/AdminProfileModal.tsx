@@ -1,6 +1,6 @@
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- * ARCHIVO: Frontend/src/components/AdminProfileModal.tsx
+ * ARCHIVO: Frontend/src/admin/AdminProfileModal.tsx
  * QUÉ ES: Modal de ajustes personales (tuerca) para que cualquier usuario
  *         administrador (SuperAdmin o Administrador) pueda cambiar su nombre,
  *         su nombre de usuario (@) y su contraseña de acceso.
