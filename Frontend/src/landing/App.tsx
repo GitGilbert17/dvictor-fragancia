@@ -11,7 +11,7 @@
  * DÓNDE SE VE: Toda la página (Inicio / Catálogo / Showroom) + modales.
  * QUÉ TOCAR:
  *   - Estado global (carrito en memoria, modales) → bloque "ESTADO GLOBAL".
- *   - Lógica de la bolsa → funciones `handleAddToCart`, `handleUpdateQuantity`,
+ *   - Lógica de la bolsa → funciones `handleUpdateQuantity`,
  *     `handleRemoveFromCart`, `handleClearCart`.
  *   - Pestañas / scroll → `handleNavigate`, `handleScrollToSection`.
  *   - Qué aparece en Inicio → bloque "ROUTER DE PESTAÑAS" (`activeTab`).
@@ -20,7 +20,6 @@
  */
 
 import React, { useState, useEffect, useMemo } from 'react';
-import { Check } from 'lucide-react';
 import { Header } from './Header';
 import { Hero } from './Hero';
 import { PerfumeCarousel } from './PerfumeCarousel';
@@ -30,7 +29,6 @@ import { ProductDetailModal } from './ProductDetailModal';
 import { CartDrawer } from './CartDrawer';
 import { SearchModal } from './SearchModal';
 import { OrderConfirmationModal } from './OrderConfirmationModal';
-import { SizeChooserModal } from './SizeChooserModal';
 import { Footer } from './Footer';
 import { ImageGallery } from './ImageGallery';
 import { productService } from '../services/productService';
@@ -53,13 +51,6 @@ export default function App() {
   // tabKey sube con cada cambio de tab para forzar remount y disparar la animación CSS
   const [tabKey, setTabKey] = useState(0);
   const [selectedPerfume, setSelectedPerfume] = useState<Perfume | null>(null);
-  // Perfume cuyo selector de presentación (ml) está abierto al pulsar "Añadir".
-  const [sizeChooserPerfume, setSizeChooserPerfume] = useState<Perfume | null>(null);
-  const [cartToast, setCartToast] = useState<{
-    perfumeName: string;
-    sizeMl: number;
-  } | null>(null);
-  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [orderConfirmation, setOrderConfirmation] = useState<{
@@ -165,64 +156,6 @@ export default function App() {
   }, [perfumes]);
 
   // Cart operations
-  const handleAddToCart = (perfume: Perfume, sizeMl: number, quantity: number = 1) => {
-    const sizeConfig = perfume.sizes.find((s) => s.ml === sizeMl) || perfume.sizes[0];
-    const stockLimit = resolveStockLimit(perfume, sizeMl);
-    setCart((prevCart) => {
-      const existingIndex = prevCart.findIndex(
-        (item) => item.perfume.id === perfume.id && item.sizeMl === sizeMl
-      );
-      if (existingIndex > -1) {
-        const next = [...prevCart];
-        const currentQty = next[existingIndex].quantity;
-        const newQty = Math.min(currentQty + quantity, stockLimit);
-        if (newQty === currentQty) return prevCart; // ya se alcanzó el stock disponible
-        next[existingIndex] = { ...next[existingIndex], quantity: newQty };
-        return next;
-      }
-      const initialQty = Math.min(quantity, stockLimit);
-      if (initialQty <= 0) return prevCart; // sin stock disponible
-      return [
-        ...prevCart,
-        {
-          perfume,
-          sizeMl,
-          priceDOP: sizeConfig.priceDOP,
-          quantity: initialQty,
-        },
-      ];
-    });
-  };
-
-  // ── AÑADIR RÁPIDO (carrusel y catálogo) ─────────────────────────────────────
-  // Si el perfume tiene una sola presentación, se agrega directo. Si tiene
-  // varias, se abre el selector para que el cliente elija cuál comprar.
-  const handleQuickAdd = (perfume: Perfume) => {
-    if (perfume.sizes.length <= 1) {
-      const only = perfume.sizes[0];
-      if (only) {
-        handleAddToCart(perfume, only.ml, 1);
-        setCartToast({ perfumeName: perfume.name, sizeMl: only.ml });
-        setRecentlyAddedId(perfume.id);
-        setTimeout(() => setRecentlyAddedId(null), 2000);
-        setTimeout(() => setCartToast(null), 3500);
-      }
-      return;
-    }
-    setSizeChooserPerfume(perfume);
-  };
-
-  // Confirmación desde el selector: agrega la presentación elegida, muestra
-  // mensaje de confirmación en pantalla y cierra el selector.
-  const handleSelectSize = (perfume: Perfume, sizeMl: number) => {
-    handleAddToCart(perfume, sizeMl, 1);
-    setSizeChooserPerfume(null);
-    setCartToast({ perfumeName: perfume.name, sizeMl });
-    setRecentlyAddedId(perfume.id);
-    setTimeout(() => setRecentlyAddedId(null), 2000);
-    setTimeout(() => setCartToast(null), 3500);
-  };
-
   const handleUpdateQuantity = (perfumeId: string, sizeMl: number, delta: number) => {
     setCart((prev) =>
       prev
@@ -317,16 +250,11 @@ export default function App() {
         {activeTab === 'inicio' && (
           <div key={`inicio-${tabKey}`} className="page-transition-enter">
             {/* 1. Inicio (Hero): fondo Wildcard permanente + slider de perfumes
-                DESTACADOS del catálogo cuando los hay.
-                Botones: "Ver Catálogo" → pestaña catálogo, "Destacados" → sección destacados. */}
-            <Hero
-              featuredPerfumes={featuredList}
-              onShopClick={() => handleNavigate('catalogo')}
-              onExploreFeatured={() => handleScrollToSection('destacados')}
-            />
+                DESTACADOS del catálogo cuando los hay. */}
+            <Hero featuredPerfumes={featuredList} />
 
             {/* 2. Fragancias Destacadas: todos los perfumes marcados como destacados,
-                con el mismo formato de tarjeta grande y botón "Explorar Fragancia". */}
+                con el mismo formato de tarjeta grande y su enlace a WhatsApp. */}
             {featuredList.length > 0 && (
               <div id="destacados">
                 <CampaignBanners
@@ -345,7 +273,6 @@ export default function App() {
                   subtitle="Todas Nuestras Fragancias"
                   perfumes={catalogPerfumes}
                   onSelectPerfume={(perfume) => setSelectedPerfume(perfume)}
-                  onQuickAdd={handleQuickAdd}
                   onSeeMore={() => handleNavigate('catalogo')}
                   enableScrollReveal={true}
                 />
@@ -362,8 +289,6 @@ export default function App() {
             <Catalog
               perfumes={catalogPerfumes}
               onSelectPerfume={(perfume) => setSelectedPerfume(perfume)}
-              onQuickAdd={handleQuickAdd}
-              recentlyAddedId={recentlyAddedId}
             />
           </div>
         )}
@@ -378,14 +303,6 @@ export default function App() {
       <ProductDetailModal
         perfume={selectedPerfume}
         onClose={() => setSelectedPerfume(null)}
-        onAddToCart={handleAddToCart}
-      />
-
-      {/* Selector de presentación (ml) al pulsar "Añadir" en tarjetas */}
-      <SizeChooserModal
-        perfume={sizeChooserPerfume}
-        onClose={() => setSizeChooserPerfume(null)}
-        onSelect={handleSelectSize}
       />
 
       {/* Cart & Dominican Checkout Slide-over Drawer */}
@@ -416,37 +333,6 @@ export default function App() {
         orderInfo={orderConfirmation}
         onClose={() => setOrderConfirmation(null)}
       />
-
-      {/* Mensaje de confirmación: enviado a la bolsa */}
-      {cartToast && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed bottom-6 right-6 z-[70] bg-[#141414] border border-[#D4AF37] text-[#FAF7F0] px-4 py-3 rounded-xl shadow-2xl flex items-center gap-3 animate-in slide-in-from-bottom-5 duration-300 max-w-sm sm:max-w-md"
-        >
-          <div className="w-8 h-8 rounded-full bg-[#22c55e]/15 border border-[#22c55e]/40 flex items-center justify-center text-[#22c55e] shrink-0">
-            <Check className="w-4 h-4" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <div className="text-[11px] font-semibold text-[#D4AF37] uppercase tracking-wider">
-              Enviado a la bolsa
-            </div>
-            <div className="text-xs text-[#FAF7F0] font-medium truncate">
-              {cartToast.perfumeName}{' '}
-              <span className="text-[#8E8E93]">({cartToast.sizeMl} ml)</span>
-            </div>
-          </div>
-          <button
-            onClick={() => {
-              setCartToast(null);
-              setIsCartOpen(true);
-            }}
-            className="ml-2 px-3 py-1.5 bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] rounded font-semibold text-xs transition-colors shrink-0 cursor-pointer"
-          >
-            Ver bolsa
-          </button>
-        </div>
-      )}
     </div>
   );
 }

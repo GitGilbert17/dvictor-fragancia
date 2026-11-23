@@ -4,7 +4,7 @@
  * QUÉ ES: Catálogo completo con buscador, filtros, orden y grid de tarjetas.
  * DÓNDE SE VE: Inicio → bloque 5 ("Catálogo") y pestaña "Catálogo".
  * SE RENDERIZA DESDE: App.tsx (dos veces).
- * PROPS: perfumes, onSelectPerfume, onQuickAdd,
+ * PROPS: perfumes, onSelectPerfume,
  *        initialFilter (opcional; hoy no se usa desde App).
  * QUÉ TOCAR:
  *   - Filtros y orden → estado `filters` + `filteredPerfumes`.
@@ -15,17 +15,16 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { Search, SlidersHorizontal, ShoppingBag, Eye, RotateCcw, Check } from 'lucide-react';
+import React, { useState, useMemo } from 'react';
+import { Search, SlidersHorizontal, MessageCircle, Eye, RotateCcw } from 'lucide-react';
 import { Perfume, PerfumeSize, FilterState, Gender, OlfactoryFamily } from '../types';
+import { whatsappPerfumePriceUrl } from '../config';
 import { Reveal } from '../components/Reveal';
 
 interface CatalogProps {
   perfumes: Perfume[];
   onSelectPerfume: (perfume: Perfume) => void;
-  onQuickAdd: (perfume: Perfume) => void;
   initialFilter?: Partial<FilterState>;
-  recentlyAddedId?: string | null;
 }
 
 // ¿La presentación (ml) tiene unidades disponibles?
@@ -35,9 +34,7 @@ const sizeHasStock = (size: PerfumeSize): boolean =>
 export const Catalog: React.FC<CatalogProps> = ({
   perfumes,
   onSelectPerfume,
-  onQuickAdd,
   initialFilter,
-  recentlyAddedId,
 }) => {
   const [filters, setFilters] = useState<FilterState>({
     search: initialFilter?.search || '',
@@ -50,17 +47,6 @@ export const Catalog: React.FC<CatalogProps> = ({
   });
 
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
-  const [addedItemNotification, setAddedItemNotification] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (recentlyAddedId) {
-      setAddedItemNotification(recentlyAddedId);
-      const timer = setTimeout(() => {
-        setAddedItemNotification(null);
-      }, 2000);
-      return () => clearTimeout(timer);
-    }
-  }, [recentlyAddedId]);
 
   const families: OlfactoryFamily[] = [
     'Amaderada',
@@ -133,22 +119,6 @@ export const Catalog: React.FC<CatalogProps> = ({
         return (b.isBestseller ? 1 : 0) - (a.isBestseller ? 1 : 0);
       });
   }, [perfumes, filters]);
-
-  // ── AÑADIR RÁPIDO ──────────────────────────────────────────────────────────
-  // Delega en App: si el perfume tiene una sola presentación se agrega directo;
-  // si tiene varias, App abre el selector para que el cliente elija el ml.
-  const handleQuickAdd = (e: React.MouseEvent, perfume: Perfume) => {
-    e.stopPropagation();
-    onQuickAdd(perfume);
-    // Solo mostramos "Agregado" cuando no hay que elegir ml. Si se abre el
-    // selector, el cliente todavía no ha comprado nada.
-    if (perfume.sizes.length <= 1) {
-      setAddedItemNotification(perfume.id);
-      setTimeout(() => {
-        setAddedItemNotification(null);
-      }, 1800);
-    }
-  };
 
   const handleResetFilters = () => {
     setFilters({
@@ -384,8 +354,6 @@ export const Catalog: React.FC<CatalogProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredPerfumes.map((perfume, index) => {
                   const defaultSize = perfume.sizes.find(sizeHasStock) || perfume.sizes[0];
-                  const canAdd = sizeHasStock(defaultSize);
-                  const isJustAdded = addedItemNotification === perfume.id;
 
                   return (
                     <Reveal key={perfume.id} delay={(index % 3) * 0.08} className="h-full">
@@ -473,28 +441,17 @@ export const Catalog: React.FC<CatalogProps> = ({
                             </span>
                           </div>
 
-                          <button
-                            onClick={(e) => handleQuickAdd(e, perfume)}
-                            disabled={!canAdd}
-                            className={`px-3.5 py-2 rounded-md font-sans text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
-                              isJustAdded
-                                ? 'bg-[#22c55e] text-white'
-                                : 'bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505]'
-                            }`}
-                            aria-label={`Añadir ${perfume.name} al carrito`}
+                          <a
+                            href={whatsappPerfumePriceUrl(perfume)}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="btn-impact px-3 py-2 rounded-md font-sans text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]"
+                            aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
                           >
-                            {isJustAdded ? (
-                              <>
-                                <Check className="w-3.5 h-3.5" />
-                                <span>Agregado</span>
-                              </>
-                            ) : (
-                              <>
-                                <ShoppingBag className="w-3.5 h-3.5" />
-                                <span>Añadir</span>
-                              </>
-                            )}
-                          </button>
+                            <MessageCircle className="w-3.5 h-3.5" />
+                            <span>Consultar precio</span>
+                          </a>
                         </div>
                       </div>
                       </article>

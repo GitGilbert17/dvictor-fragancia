@@ -4,8 +4,8 @@
  * QUÉ ES: Selector rápido de presentación (ml). Cuando un perfume tiene varias
  *         presentaciones, al pulsar "Añadir" se abre este modal para que el
  *         cliente elija CUÁL desea comprar, mostrando el precio de cada ml.
- * DÓNDE SE VE: Modal global (Inicio / Catálogo) tras pulsar "Añadir".
- * SE RENDERIZA DESDE: App.tsx (<SizeChooserModal ... />).
+ * DÓNDE SE VE: Sin uso en la landing tras reemplazar "Añadir" por WhatsApp.
+ * SE RENDERIZA DESDE: Sin uso actual.
  * PROPS: perfume (o null), onClose, onSelect(perfume, sizeMl).
  * QUÉ TOCAR:
  *   - Estilo de cada presentación → bloque "Body".

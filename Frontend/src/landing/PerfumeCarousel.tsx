@@ -12,8 +12,9 @@
  */
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Flame, Eye, ShoppingBag } from 'lucide-react';
+import { Flame, MessageCircle } from 'lucide-react';
 import { Perfume } from '../types';
+import { whatsappPerfumePriceUrl } from '../config';
 import { Reveal } from '../components/Reveal';
 
 interface PerfumeCarouselProps {
@@ -21,7 +22,6 @@ interface PerfumeCarouselProps {
   subtitle?: string;
   perfumes: Perfume[];
   onSelectPerfume: (perfume: Perfume) => void;
-  onQuickAdd: (perfume: Perfume) => void;
   onSeeMore?: () => void;
   isHot?: boolean;
   enableScrollReveal?: boolean;
@@ -106,7 +106,6 @@ export const PerfumeCarousel: React.FC<PerfumeCarouselProps> = ({
   subtitle,
   perfumes,
   onSelectPerfume,
-  onQuickAdd,
   onSeeMore,
   isHot = false,
   enableScrollReveal,
@@ -208,8 +207,8 @@ export const PerfumeCarousel: React.FC<PerfumeCarouselProps> = ({
     velocityRef.current = 0;
 
     // NO capturamos el puntero aquí: si lo hiciéramos, el navegador redirige
-    // los eventos al contenedor y el `click` de los botones ("Añadir" / ojo)
-    // nunca llegaría al botón. Solo capturamos cuando el arrastre arranca de
+    // los eventos al contenedor y el `click` del enlace de WhatsApp nunca
+    // llegaría a su destino. Solo capturamos cuando el arrastre arranca de
     // verdad (ver handlePointerMove).
   };
 
@@ -341,36 +340,10 @@ export const PerfumeCarousel: React.FC<PerfumeCarouselProps> = ({
                 24h RD
               </div>
             )}
-
-            {/* Acciones rápidas (en desktop hover, en touch accesibles con un tap) */}
-            <div className="absolute inset-x-0 bottom-0 py-2 bg-gradient-to-t from-black via-black/80 to-transparent hidden sm:flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isDraggingRef.current) return;
-                  onQuickAdd(perfume);
-                }}
-                className="px-2.5 py-1 sm:px-3 sm:py-1 bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] rounded text-[10px] sm:text-[11px] font-sans font-semibold flex items-center gap-1 shadow-md cursor-pointer"
-              >
-                <ShoppingBag className="w-3 h-3" />
-                <span>Añadir</span>
-              </button>
-              <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (isDraggingRef.current) return;
-                  onSelectPerfume(perfume);
-                }}
-                className="p-1 bg-[#1a1a1a] hover:bg-[#252525] text-[#FAF7F0] rounded cursor-pointer"
-                title="Ver Detalles"
-              >
-                <Eye className="w-3.5 h-3.5" />
-              </button>
-            </div>
           </div>
 
           {/* Metadatos tipográficos responsivos */}
-          <div className="pt-2.5 sm:pt-3 flex flex-col items-center pointer-events-none px-1">
+          <div className="pt-2.5 sm:pt-3 flex flex-col items-center px-1">
             <h3 className="font-serif text-xs sm:text-sm md:text-base font-semibold text-[#FAF7F0] group-hover:text-[#F5E6B3] transition-colors leading-snug line-clamp-1">
               {perfume.name}
             </h3>
@@ -397,6 +370,19 @@ export const PerfumeCarousel: React.FC<PerfumeCarouselProps> = ({
                 </span>
               ))}
             </div>
+
+            <a
+              href={whatsappPerfumePriceUrl(perfume)}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              onPointerDown={(e) => e.stopPropagation()}
+              aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
+              className="mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded border border-[#D4AF37]/60 bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#050505] text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+            >
+              <MessageCircle className="w-3 h-3" />
+              <span>Consultar precio</span>
+            </a>
           </div>
         </ScrollRevealCard>
       </div>

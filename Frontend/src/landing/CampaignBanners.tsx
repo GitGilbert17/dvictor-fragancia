@@ -3,14 +3,15 @@
  * ARCHIVO: Frontend/src/landing/CampaignBanners.tsx
  * QUÉ ES: Sección "Fragancias Destacadas". Muestra TODOS los perfumes destacados
  *         (los que el Panel Admin marca como favoritos) usando el mismo formato
- *         de tarjeta grande con el botón "Explorar Fragancia". Se arma
- *         dinámicamente con el prop `perfumes`; si no hay, no se renderiza nada.
+ *         de tarjeta grande con un enlace a WhatsApp para consultar el precio.
+ *         Se arma dinámicamente con el prop `perfumes`; si no hay, no se renderiza nada.
  * DÓNDE SE VE: Inicio → bloque "Fragancias Destacadas".
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
 import React from 'react';
 import { Perfume } from '../types';
+import { whatsappPerfumePriceUrl } from '../config';
 import { Reveal } from '../components/Reveal';
 
 interface CampaignBannersProps {
@@ -77,9 +78,16 @@ export const CampaignBanners: React.FC<CampaignBannersProps> = ({
                     {notesLine(perfume)}
                   </p>
                   <div className="mt-4">
-                    <span className="btn-impact inline-block px-5 py-2 border border-[#D4AF37]/60 group-hover:border-[#D4AF37] group-hover:bg-[#D4AF37] group-hover:text-[#050505] text-[#FAF7F0] text-xs font-sans tracking-widest uppercase transition-all duration-300">
-                      Explorar Fragancia
-                    </span>
+                    <a
+                      href={whatsappPerfumePriceUrl(perfume)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
+                      className="btn-impact inline-block px-5 py-2 border border-[#D4AF37]/60 hover:bg-[#D4AF37] hover:text-[#050505] text-[#FAF7F0] text-xs font-sans tracking-widest uppercase transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                    >
+                      Consultar precio
+                    </a>
                   </div>
                 </div>
               </div>

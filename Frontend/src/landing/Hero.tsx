@@ -8,7 +8,7 @@
  * DÓNDE SE VE: Inicio → primer bloque después del Header.
  * QUÉ TOCAR:
  *   - Velocidad del cambio automático → HERO_SLIDE_INTERVAL_MS.
- *   - Textos y botones → bloque "Contenido del Hero".
+ *   - Textos → bloque "Contenido del Hero".
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -19,8 +19,6 @@ import { Perfume } from '../types';
 interface HeroProps {
   /** Perfumes DESTACADOS del catálogo (los que administra el Panel Admin). */
   featuredPerfumes?: Perfume[];
-  onShopClick: () => void;
-  onExploreFeatured: () => void;
 }
 
 // Cada cuánto avanza solo el slider (en milisegundos)
@@ -30,11 +28,7 @@ const HERO_SLIDE_INTERVAL_MS = 7000;
 const MAX_HERO_SLIDES = 6;
 const WILDCARD_BACKGROUND = `/assets/Img/${encodeURI('Game of Spades Wildcard.jpeg')}`;
 
-export const Hero: React.FC<HeroProps> = ({
-  featuredPerfumes,
-  onShopClick,
-  onExploreFeatured,
-}) => {
+export const Hero: React.FC<HeroProps> = ({ featuredPerfumes }) => {
   const slides = useMemo(() => {
     const visible = (featuredPerfumes || [])
       .filter((p) => p.hasImage && p.image)
@@ -131,14 +125,14 @@ export const Hero: React.FC<HeroProps> = ({
       <div className="relative w-full min-h-[520px] h-[560px] sm:h-[620px] lg:h-[700px] bg-[#080808] flex items-center">
         <div
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 ${
-            wildcardIsActive ? 'hero-slide-image is-active' : ''
+          className={`pointer-events-none absolute inset-0 p-6 transition-transform duration-[9000ms] ease-out sm:p-10 lg:p-14 ${
+            wildcardIsActive ? 'scale-[1.02]' : 'scale-100'
           }`}
         >
           <img
             src={WILDCARD_BACKGROUND}
             alt=""
-            className="hero-image-anim h-full w-full object-cover object-center"
+            className="hero-image-anim h-full w-full object-contain object-center"
             referrerPolicy="no-referrer"
             loading="eager"
             draggable={false}
@@ -191,32 +185,19 @@ export const Hero: React.FC<HeroProps> = ({
 
             {/* Título principal */}
             <h1 className="hero-line-2 font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal text-[#FAF7F0] tracking-tight leading-[1.05] mb-3 break-words">
-              AETERNA <span className="italic font-light">1744</span>
+              WILDCARD
             </h1>
 
             {/* Notas olfativas */}
-            <p className="hero-line-3 font-sans text-sm sm:text-base text-[#F5E6B3] tracking-wider mb-6 sm:mb-8 font-light leading-relaxed max-w-lg line-clamp-3">
+            <p className="hero-line-3 font-sans text-sm sm:text-base text-[#F5E6B3] tracking-wider mb-4 sm:mb-5 font-light leading-relaxed max-w-lg line-clamp-3">
               Azafrán Persa. Oud de Assam. Ámbar Fundido.
             </p>
 
-            <div className="hero-line-3 h-px w-14 sm:w-20 bg-[#D4AF37]/80 mb-6 sm:mb-7" />
+            <div className="hero-line-3 h-px w-14 sm:w-20 bg-[#D4AF37]/80 mb-4 sm:mb-5" />
 
-            {/* Botones de acción */}
-            <div className="hero-btns flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
-              <button
-                onClick={onShopClick}
-                className="btn-impact w-full sm:w-auto text-center px-6 sm:px-8 py-3 sm:py-3.5 bg-transparent border border-[#FAF7F0] hover:bg-[#FAF7F0] hover:text-[#050505] hover:-translate-y-0.5 text-[#FAF7F0] font-sans text-[11px] sm:text-xs uppercase tracking-[0.2em] font-medium transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
-              >
-                Ver Catálogo
-              </button>
-
-              <button
-                onClick={onExploreFeatured}
-                className="btn-impact w-full sm:w-auto text-center px-6 py-3 sm:py-3.5 bg-[#D4AF37] hover:bg-[#FFD76A] hover:-translate-y-0.5 text-[#050505] font-sans text-[11px] sm:text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300 cursor-pointer shadow-[0_0_30px_-5px_rgba(212,175,55,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
-              >
-                Destacados
-              </button>
-            </div>
+            <p className="hero-line-3 font-sans text-[11px] sm:text-xs text-[#B8B8B8] tracking-wide leading-relaxed max-w-md mb-1">
+              Fragancia disponible bajo pedido — consulta precio y disponibilidad por WhatsApp.
+            </p>
           </div>
         </div>
 

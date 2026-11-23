@@ -2,10 +2,10 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * ARCHIVO: Frontend/src/landing/ProductDetailModal.tsx
  * QUÉ ES: Ficha completa del perfume (PDP): galería, tallas,
- *         cantidad, botón de bolsa y pirámide de notas.
+ *         cantidad, botón de consulta por WhatsApp y pirámide de notas.
  * DÓNDE SE VE: Modal que se abre al pulsar cualquier perfume.
  * SE RENDERIZA DESDE: App.tsx (<ProductDetailModal ... />).
- * PROPS: perfume (o null), onClose, onAddToCart.
+ * PROPS: perfume (o null), onClose.
  * QUÉ TOCAR:
  *   - Tallas → map de `perfume.sizes`.
  *   - Cantidad → estado `quantity`.
@@ -16,23 +16,21 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { X, ShoppingBag, Truck, Check, ShieldCheck } from 'lucide-react';
+import { X, MessageCircle, Truck, ShieldCheck } from 'lucide-react';
 import { Perfume, PerfumeSize } from '../types';
+import { whatsappPerfumePriceUrl } from '../config';
 
 interface ProductDetailModalProps {
   perfume: Perfume | null;
   onClose: () => void;
-  onAddToCart: (perfume: Perfume, sizeMl: number, quantity: number) => void;
 }
 
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   perfume,
   onClose,
-  onAddToCart,
 }) => {
   const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
-  const [isAddedFeedback, setIsAddedFeedback] = useState(false);
 
   // Al cambiar de perfume, reiniciamos la presentación y la cantidad.
   useEffect(() => {
@@ -53,14 +51,7 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   const sizeStock = currentSize?.stock;
   const stockLimit =
     sizeStock === null || sizeStock === undefined ? Infinity : Math.max(0, sizeStock);
-  const outOfStock = stockLimit <= 0;
   const atMaxStock = quantity >= stockLimit;
-
-  const handleAddToCart = () => {
-    onAddToCart(perfume, currentSize.ml, quantity);
-    setIsAddedFeedback(true);
-    setTimeout(() => setIsAddedFeedback(false), 2000);
-  };
 
   return (
     <div
@@ -194,35 +185,16 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                     </button>
                   </div>
 
-                  {/* Primary Add to Bag CTA */}
-                  <button
-                    onClick={handleAddToCart}
-                    disabled={outOfStock}
-                    className={`flex-1 py-3.5 px-6 rounded font-sans text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300 flex items-center justify-center gap-2 ${
-                      outOfStock
-                        ? 'bg-[#2a2a2a] text-[#777] cursor-not-allowed'
-                        : isAddedFeedback
-                          ? 'bg-[#22c55e] text-white cursor-pointer'
-                          : 'bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] shadow-[0_4px_16px_rgba(212,175,55,0.3)] cursor-pointer'
-                    }`}
+                  <a
+                    href={whatsappPerfumePriceUrl(perfume)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
+                    className="flex-1 py-3.5 px-6 rounded font-sans text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300 flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] shadow-[0_4px_16px_rgba(212,175,55,0.3)] cursor-pointer"
                   >
-                    {outOfStock ? (
-                      <>
-                        <ShoppingBag className="w-4 h-4" />
-                        <span>NO DISPONIBLE</span>
-                      </>
-                    ) : isAddedFeedback ? (
-                      <>
-                        <Check className="w-4 h-4" />
-                        <span>¡Agregado a la Bolsa!</span>
-                      </>
-                    ) : (
-                      <>
-                        <ShoppingBag className="w-4 h-4" />
-                        <span>AÑADIR A LA BOLSA</span>
-                      </>
-                    )}
-                  </button>
+                    <MessageCircle className="w-4 h-4" />
+                    <span>Consultar precio</span>
+                  </a>
                 </div>
               </div>
 
