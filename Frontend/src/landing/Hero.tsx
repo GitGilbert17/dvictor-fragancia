@@ -72,11 +72,6 @@ export const Hero: React.FC<HeroProps> = ({
   const loopCloneIndex = slides.length;
   const renderedSlides = hasSlides ? [...slides, slides[0]] : [];
   const activeIndex = hasSlides ? position % slides.length : 0;
-  const activeSlide = hasSlides ? slides[activeIndex] : undefined;
-  const heroName = activeSlide?.name?.trim() || 'AETERNA 1744';
-  const heroHouse = activeSlide?.house ?? "D' VICTOR PRIVATE RESERVE";
-  const heroNotes = activeSlide?.notes || 'Azafrán Persa. Oud de Assam. Ámbar Fundido.';
-  const [heroFirstName, ...heroNameRest] = heroName.split(' ');
 
   // Al cambiar la cantidad de slides (p. ej. cuando cargan los destacados),
   // reiniciamos el carrusel para evitar posiciones fuera de rango.
@@ -171,20 +166,17 @@ export const Hero: React.FC<HeroProps> = ({
           <div key={activeIndex} className="max-w-2xl text-left drop-shadow-lg">
             {/* Pretítulo */}
             <span className="hero-line-1 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-sans font-semibold text-[#D4AF37] block mb-3 sm:mb-4">
-              {heroHouse}
+              D' VICTOR PRIVATE RESERVE
             </span>
 
             {/* Título principal */}
             <h1 className="hero-line-2 font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal text-[#FAF7F0] tracking-tight leading-[1.05] mb-3 break-words">
-              {heroFirstName}
-              {heroNameRest.length > 0 && (
-                <span className="italic font-light"> {heroNameRest.join(' ')}</span>
-              )}
+              AETERNA <span className="italic font-light">1744</span>
             </h1>
 
             {/* Notas olfativas */}
             <p className="hero-line-3 font-sans text-sm sm:text-base text-[#F5E6B3] tracking-wider mb-6 sm:mb-8 font-light leading-relaxed max-w-lg line-clamp-3">
-              {heroNotes}
+              Azafrán Persa. Oud de Assam. Ámbar Fundido.
             </p>
 
             <div className="hero-line-3 h-px w-14 sm:w-20 bg-[#D4AF37]/80 mb-6 sm:mb-7" />
