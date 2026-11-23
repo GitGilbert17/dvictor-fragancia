@@ -2,9 +2,9 @@
  * ─────────────────────────────────────────────────────────────────────────────
  * ARCHIVO: Frontend/src/landing/Hero.tsx
  * QUÉ ES: Banner principal ("Inicio") con slideshow cinematográfico automático.
- *         Las imágenes salen ÚNICAMENTE de los perfumes DESTACADOS que existen
- *         en el catálogo administrado (base de datos). Si no hay destacados con
- *         imagen, el Hero no muestra ninguna imagen (no usa respaldos).
+ *         Las imágenes salen de los perfumes DESTACADOS del catálogo
+ *         administrado (base de datos); el slide de Aeterna usa Wildcard como
+ *         fondo. Si no hay destacados con imagen, el Hero no muestra imagen.
  * DÓNDE SE VE: Inicio → primer bloque después del Header.
  * QUÉ TOCAR:
  *   - Velocidad del cambio automático → HERO_SLIDE_INTERVAL_MS.
@@ -28,19 +28,39 @@ const HERO_SLIDE_INTERVAL_MS = 7000;
 
 // Máximo de imágenes que se muestran en el slider del Hero.
 const MAX_HERO_SLIDES = 6;
+const WILDCARD_BACKGROUND = `/assets/Img/${encodeURI('Game of Spades Wildcard.jpeg')}`;
 
 export const Hero: React.FC<HeroProps> = ({
   featuredPerfumes,
   onShopClick,
   onExploreFeatured,
 }) => {
-  // Las imágenes del Hero salen SOLO de los destacados que tienen una imagen
-  // real registrada en el catálogo. Nada de imágenes de respaldo.
   const slides = useMemo(() => {
-    return (featuredPerfumes || [])
+    const visible = (featuredPerfumes || [])
       .filter((p) => p.hasImage && p.image)
-      .slice(0, MAX_HERO_SLIDES)
-      .map((p) => ({ src: p.image, alt: `${p.house} ${p.name}` }));
+      .slice(0, MAX_HERO_SLIDES);
+
+    const wildcardIndex = Math.max(
+      visible.findIndex((p) => p.name.toLowerCase().includes('aeterna')),
+      0,
+    );
+
+    return visible.map((p, index) => {
+      const notes = [p.topNotes[0], p.heartNotes[0], p.baseNotes[0]]
+        .filter((note): note is string => Boolean(note))
+        .join(' · ');
+      const usesWildcard = index === wildcardIndex;
+
+      return {
+        src: usesWildcard ? WILDCARD_BACKGROUND : p.image,
+        alt: usesWildcard
+          ? `${p.house} ${p.name} sobre fondo Game of Spades Wildcard`
+          : `${p.house} ${p.name}`,
+        name: p.name,
+        house: p.house,
+        notes,
+      };
+    });
   }, [featuredPerfumes]);
 
   const hasSlides = slides.length > 0;
@@ -52,6 +72,11 @@ export const Hero: React.FC<HeroProps> = ({
   const loopCloneIndex = slides.length;
   const renderedSlides = hasSlides ? [...slides, slides[0]] : [];
   const activeIndex = hasSlides ? position % slides.length : 0;
+  const activeSlide = hasSlides ? slides[activeIndex] : undefined;
+  const heroName = activeSlide?.name?.trim() || 'AETERNA 1744';
+  const heroHouse = activeSlide?.house ?? "D' VICTOR PRIVATE RESERVE";
+  const heroNotes = activeSlide?.notes || 'Azafrán Persa. Oud de Assam. Ámbar Fundido.';
+  const [heroFirstName, ...heroNameRest] = heroName.split(' ');
 
   // Al cambiar la cantidad de slides (p. ej. cuando cargan los destacados),
   // reiniciamos el carrusel para evitar posiciones fuera de rango.
@@ -106,7 +131,7 @@ export const Hero: React.FC<HeroProps> = ({
 
   return (
     <section className="relative overflow-hidden bg-[#050505]">
-      <div className="relative w-full min-h-[480px] h-[520px] sm:h-[600px] lg:h-[680px] bg-[#080808] flex items-center">
+      <div className="relative w-full min-h-[520px] h-[560px] sm:h-[620px] lg:h-[700px] bg-[#080808] flex items-center">
         {/* Slider de imágenes de fondo: solo si hay destacados con imagen.
             Cada imagen entra fluidamente desde la derecha. */}
         {hasSlides && (
@@ -138,39 +163,44 @@ export const Hero: React.FC<HeroProps> = ({
         )}
 
         {/* Scrim con animación de entrada */}
-        <div className="hero-scrim-anim absolute inset-0 bg-gradient-to-r from-black/85 via-black/50 to-transparent" />
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-black/60 to-transparent" />
+        <div className="hero-scrim-anim pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505]/95 via-[#050505]/70 to-[#050505]/25 sm:via-[#050505]/55 sm:to-[#050505]/10 lg:via-[#050505]/40 lg:to-transparent" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/85 via-transparent to-[#050505]/25" />
 
         {/* Contenido del Hero con animaciones en cascada (stagger) */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="max-w-xl text-left">
+          <div key={activeIndex} className="max-w-2xl text-left drop-shadow-lg">
             {/* Pretítulo */}
-            <span className="hero-line-1 text-[11px] sm:text-xs uppercase tracking-[0.3em] font-sans font-semibold text-[#D4AF37] block mb-3">
-              D' VICTOR PRIVATE RESERVE
+            <span className="hero-line-1 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-sans font-semibold text-[#D4AF37] block mb-3 sm:mb-4">
+              {heroHouse}
             </span>
 
             {/* Título principal */}
-            <h1 className="hero-line-2 font-serif text-4xl sm:text-5xl lg:text-7xl font-normal text-[#FAF7F0] tracking-tight leading-[1.05] mb-3">
-              AETERNA <span className="italic font-light">1744</span>
+            <h1 className="hero-line-2 font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal text-[#FAF7F0] tracking-tight leading-[1.05] mb-3 break-words">
+              {heroFirstName}
+              {heroNameRest.length > 0 && (
+                <span className="italic font-light"> {heroNameRest.join(' ')}</span>
+              )}
             </h1>
 
             {/* Notas olfativas */}
-            <p className="hero-line-3 font-sans text-sm sm:text-base text-[#F5E6B3] tracking-wider mb-8 font-light">
-              Azafrán Persa. Oud de Assam. Ámbar Fundido.
+            <p className="hero-line-3 font-sans text-sm sm:text-base text-[#F5E6B3] tracking-wider mb-6 sm:mb-8 font-light leading-relaxed max-w-lg line-clamp-3">
+              {heroNotes}
             </p>
+
+            <div className="hero-line-3 h-px w-14 sm:w-20 bg-[#D4AF37]/80 mb-6 sm:mb-7" />
 
             {/* Botones de acción */}
             <div className="hero-btns flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto">
               <button
                 onClick={onShopClick}
-                className="btn-impact w-full sm:w-auto text-center px-6 sm:px-8 py-3 sm:py-3.5 bg-transparent border border-[#FAF7F0] hover:bg-[#FAF7F0] hover:text-[#050505] text-[#FAF7F0] font-sans text-[11px] sm:text-xs uppercase tracking-[0.2em] font-medium transition-all duration-300 cursor-pointer"
+                className="btn-impact w-full sm:w-auto text-center px-6 sm:px-8 py-3 sm:py-3.5 bg-transparent border border-[#FAF7F0] hover:bg-[#FAF7F0] hover:text-[#050505] hover:-translate-y-0.5 text-[#FAF7F0] font-sans text-[11px] sm:text-xs uppercase tracking-[0.2em] font-medium transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
               >
                 Ver Catálogo
               </button>
 
               <button
                 onClick={onExploreFeatured}
-                className="btn-impact w-full sm:w-auto text-center px-6 py-3 sm:py-3.5 bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] font-sans text-[11px] sm:text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300 cursor-pointer shadow-[0_0_30px_-5px_rgba(212,175,55,0.5)]"
+                className="btn-impact w-full sm:w-auto text-center px-6 py-3 sm:py-3.5 bg-[#D4AF37] hover:bg-[#FFD76A] hover:-translate-y-0.5 text-[#050505] font-sans text-[11px] sm:text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300 cursor-pointer shadow-[0_0_30px_-5px_rgba(212,175,55,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FAF7F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#050505]"
               >
                 Destacados
               </button>
