@@ -4,7 +4,7 @@
  * QUÉ ES: Banner principal ("Inicio") con slideshow cinematográfico automático.
  *         Las imágenes salen de los perfumes DESTACADOS del catálogo
  *         administrado (base de datos); el slide de Aeterna usa Wildcard como
- *         fondo. Si no hay destacados con imagen, el Hero no muestra imagen.
+ *         fondo. Esa imagen también se mantiene como capa base permanente.
  * DÓNDE SE VE: Inicio → primer bloque después del Header.
  * QUÉ TOCAR:
  *   - Velocidad del cambio automático → HERO_SLIDE_INTERVAL_MS.
@@ -59,6 +59,7 @@ export const Hero: React.FC<HeroProps> = ({
         name: p.name,
         house: p.house,
         notes,
+        usesWildcard,
       };
     });
   }, [featuredPerfumes]);
@@ -72,6 +73,7 @@ export const Hero: React.FC<HeroProps> = ({
   const loopCloneIndex = slides.length;
   const renderedSlides = hasSlides ? [...slides, slides[0]] : [];
   const activeIndex = hasSlides ? position % slides.length : 0;
+  const wildcardIsActive = hasSlides && slides[activeIndex]?.usesWildcard === true;
 
   // Al cambiar la cantidad de slides (p. ej. cuando cargan los destacados),
   // reiniciamos el carrusel para evitar posiciones fuera de rango.
@@ -127,6 +129,22 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section className="relative overflow-hidden bg-[#050505]">
       <div className="relative w-full min-h-[520px] h-[560px] sm:h-[620px] lg:h-[700px] bg-[#080808] flex items-center">
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${
+            wildcardIsActive ? 'hero-slide-image is-active' : ''
+          }`}
+        >
+          <img
+            src={WILDCARD_BACKGROUND}
+            alt=""
+            className="hero-image-anim h-full w-full object-cover object-center"
+            referrerPolicy="no-referrer"
+            loading="eager"
+            draggable={false}
+          />
+        </div>
+
         {/* Slider de imágenes de fondo: solo si hay destacados con imagen.
             Cada imagen entra fluidamente desde la derecha. */}
         {hasSlides && (
@@ -141,16 +159,18 @@ export const Hero: React.FC<HeroProps> = ({
                   key={`${slide.src}-${index}`}
                   className="hero-slide relative h-full w-full shrink-0"
                 >
-                  <img
-                    src={slide.src}
-                    alt={slide.alt}
-                    className={`hero-slide-image absolute inset-0 w-full h-full object-cover object-center ${
-                      index % slides.length === activeIndex ? 'is-active' : ''
-                    }`}
-                    referrerPolicy="no-referrer"
-                    loading="eager"
-                    draggable={false}
-                  />
+                  {!slide.usesWildcard && (
+                    <img
+                      src={slide.src}
+                      alt={slide.alt}
+                      className={`hero-slide-image absolute inset-0 w-full h-full object-cover object-center ${
+                        index % slides.length === activeIndex ? 'is-active' : ''
+                      }`}
+                      referrerPolicy="no-referrer"
+                      loading="eager"
+                      draggable={false}
+                    />
+                  )}
                 </div>
               ))}
             </div>

@@ -316,8 +316,8 @@ export default function App() {
       <main className="flex-1">
         {activeTab === 'inicio' && (
           <div key={`inicio-${tabKey}`} className="page-transition-enter">
-            {/* 1. Inicio (Hero): imágenes de los perfumes DESTACADOS del catálogo.
-                Si no hay destacados con imagen, el Hero no muestra ninguna imagen.
+            {/* 1. Inicio (Hero): fondo Wildcard permanente + slider de perfumes
+                DESTACADOS del catálogo cuando los hay.
                 Botones: "Ver Catálogo" → pestaña catálogo, "Destacados" → sección destacados. */}
             <Hero
               featuredPerfumes={featuredList}
