@@ -61,18 +61,18 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     >
       <div className="fixed inset-0 -z-10" onClick={onClose} />
 
-      <div className="relative bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl max-w-5xl w-full max-h-[94vh] overflow-y-auto shadow-2xl animate-in zoom-in-95 duration-200">
+      <div className="relative bg-[#0d0d0d] border border-[#2a2a2a] rounded-xl max-w-5xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl animate-in zoom-in-95 duration-200">
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 z-20 p-2 text-[#B8B8B8] hover:text-[#FAF7F0] bg-[#1a1a1a] rounded-full border border-[#333] transition-colors"
+          className="sticky sm:absolute top-3 right-3 sm:top-4 sm:right-4 float-right sm:float-none z-20 p-2 text-[#B8B8B8] hover:text-[#FAF7F0] bg-[#1a1a1a] rounded-full border border-[#333] transition-colors cursor-pointer"
           aria-label="Cerrar ventana de producto"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Breadcrumb Bar (FragranceNet style: Reference 2) */}
-        <div className="px-6 py-3 border-b border-[#222] bg-[#080808] text-[11px] font-sans text-[#888] flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <div className="px-4 sm:px-6 py-3 pr-14 border-b border-[#222] bg-[#080808] text-[11px] font-sans text-[#888] flex items-center gap-1.5 overflow-x-auto no-scrollbar whitespace-nowrap">
           <button onClick={onClose} className="hover:text-[#D4AF37]">
             INICIO
           </button>

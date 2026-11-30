@@ -224,8 +224,11 @@ export const productService = {
       const json = await res.json();
       return json.data || [];
     } catch (error) {
+      if (!allowFallback) {
+        console.warn('Fallo al conectar con el backend en /api/productos.');
+        return [];
+      }
       console.warn('Fallo al conectar con el backend en /api/productos. Usando catálogo estático como respaldo.');
-      if (!allowFallback) return [];
       // Adaptar PERFUMES_DATA a formato BackendProduct
       return PERFUMES_DATA.map((p, idx) => ({
         id: idx + 1,

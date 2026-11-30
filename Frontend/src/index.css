@@ -17,12 +17,20 @@
 
   html {
     scroll-behavior: smooth;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
-    overflow-x: hidden;
-    max-width: 100vw;
+    overflow-x: clip;
+    max-width: 100%;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
 
   * {
@@ -85,47 +93,38 @@
 }
 
 /* ── TRANSICIÓN DE PÁGINA ── (Inicio ↔ Catálogo) ───────────────────────── */
-/* La sección de contenido se anima al montarse: fade + slide + blur cinematic */
+/* Solo propiedades GPU (opacity + transform) para 60fps fluidos en cualquier dispositivo */
 @keyframes page-enter {
   0% {
     opacity: 0;
-    transform: translateY(32px) scale(0.995);
-    filter: blur(8px);
-  }
-  60% {
-    opacity: 1;
-    filter: blur(0px);
+    transform: translate3d(0, 20px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 .page-transition-enter {
-  animation: page-enter 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: opacity, transform, filter;
+  animation: page-enter 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* ── HERO ANIMATIONS ────────────────────────────────────────────────────── */
 @keyframes hero-line-in {
   from {
     opacity: 0;
-    transform: translateY(40px);
-    filter: blur(8px);
+    transform: translate3d(0, 24px, 0);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0px);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes hero-image-scale {
   from {
-    transform: scale(1.02);
-    filter: brightness(0.6);
+    transform: scale(1.03);
+    filter: brightness(0.65);
   }
   to {
     transform: scale(1);
@@ -139,8 +138,7 @@
 }
 
 .hero-image-anim {
-  animation: hero-image-scale 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  will-change: transform, filter;
+  animation: hero-image-scale 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* ── HERO SLIDESHOW ─────────────────────────────────────────────────────── */
@@ -242,59 +240,60 @@
 }
 
 /* ── SCROLL REVEAL GLOBAL ───────────────────────────────────────────────── */
-/* Clases controladas por Intersection Observer en los componentes */
-/* La transición vive en ambos estados para que la entrada y la salida
-   (cuando el bloque deja el viewport) sean igual de fluidas. */
+/* Solo opacity + translate3d para evitar repaints pesados en móviles y tablets */
 .reveal-hidden,
 .reveal-left,
 .reveal-right {
   opacity: 0;
-  filter: blur(5px);
-  will-change: opacity, transform, filter;
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-              filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .reveal-hidden {
-  transform: translateY(60px);
+  transform: translate3d(0, 28px, 0);
 }
 
 .reveal-left {
-  transform: translateX(-60px);
+  transform: translate3d(-24px, 0, 0);
 }
 
 .reveal-right {
-  transform: translateX(60px);
+  transform: translate3d(24px, 0, 0);
+}
+
+@media (min-width: 768px) {
+  .reveal-hidden {
+    transform: translate3d(0, 40px, 0);
+  }
+  .reveal-left {
+    transform: translate3d(-40px, 0, 0);
+  }
+  .reveal-right {
+    transform: translate3d(40px, 0, 0);
+  }
 }
 
 .reveal-visible,
 .reveal-active {
   opacity: 1;
-  transform: translate(0, 0);
-  filter: blur(0px);
-  will-change: opacity, transform, filter;
-  transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-              transform 0.9s cubic-bezier(0.22, 1, 0.36, 1),
-              filter 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(0, 0, 0);
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* ── SCROLL REVEAL EN CARRUSEL ──────────────────────────────────────────── */
 .reveal-card-base {
-  will-change: transform, opacity, filter;
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out, filter 0.6s ease-out;
+  transition: opacity 0.5s ease-out, transform 0.5s ease-out;
 }
 
 .reveal-card-visible {
   opacity: 1;
-  transform: translateY(0);
-  filter: blur(0px);
+  transform: translate3d(0, 0, 0);
 }
 
 .reveal-card-hidden {
   opacity: 0;
-  transform: translateY(30px);
-  filter: blur(4px);
+  transform: translate3d(0, 24px, 0);
 }
 
 /* ── MICRO-INTERACCIONES GLOBALES ───────────────────────────────────────── */
@@ -481,4 +480,27 @@
   background: linear-gradient(90deg, #111 25%, #1a1a1a 37%, #111 63%);
   background-size: 400% 100%;
   animation: shimmer-load 1.4s ease infinite;
+}
+
+/* Utilidad para ocultar scrollbars horizontales en filtros móviles */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Respeto a usuarios con preferencia de movimiento reducido */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

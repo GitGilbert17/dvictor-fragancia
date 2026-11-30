@@ -165,9 +165,9 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
       <div className="fixed inset-0" onClick={onClose} />
 
       {/* Drawer Container */}
-      <div className="relative z-10 w-full max-w-lg bg-[#111111] border-l border-[#262626] h-full flex flex-col justify-between shadow-2xl animate-in slide-in-from-right duration-300">
+      <div className="relative z-10 w-full max-w-lg bg-[#111111] border-l border-[#262626] h-[100dvh] flex flex-col justify-between shadow-2xl animate-in slide-in-from-right duration-300">
         {/* Header */}
-        <div className="p-5 border-b border-[#262626] flex items-center justify-between bg-[#080808]">
+        <div className="p-4 sm:p-5 border-b border-[#262626] flex items-center justify-between bg-[#080808]">
           <div className="flex items-center gap-2">
             <ShoppingBag className="w-5 h-5 text-[#D4AF37]" />
             <h2 className="font-serif text-lg text-[#FAF7F0] font-semibold">
@@ -247,7 +247,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="flex items-center bg-[#111111] border border-[#262626] rounded text-xs">
                       <button
                         onClick={() => onUpdateQuantity(item.perfume.id, item.sizeMl, -1)}
-                        className="px-2 py-0.5 text-[#B8B8B8] hover:text-[#FAF7F0]"
+                        className="min-w-[30px] min-h-[30px] flex items-center justify-center text-[#B8B8B8] hover:text-[#FAF7F0] cursor-pointer"
+                        aria-label="Disminuir cantidad"
                       >
                         -
                       </button>
@@ -258,10 +259,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                         onClick={() => onUpdateQuantity(item.perfume.id, item.sizeMl, 1)}
                         disabled={isMaxStockReached(item)}
                         title={isMaxStockReached(item) ? 'No hay más disponibles' : 'Agregar una unidad'}
-                        className={`px-2 py-0.5 ${
+                        aria-label="Aumentar cantidad"
+                        className={`min-w-[30px] min-h-[30px] flex items-center justify-center ${
                           isMaxStockReached(item)
                             ? 'text-[#444] cursor-not-allowed'
-                            : 'text-[#B8B8B8] hover:text-[#FAF7F0]'
+                            : 'text-[#B8B8B8] hover:text-[#FAF7F0] cursor-pointer'
                         }`}
                       >
                         +

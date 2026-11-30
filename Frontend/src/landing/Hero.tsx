@@ -122,7 +122,7 @@ export const Hero: React.FC<HeroProps> = ({ featuredPerfumes }) => {
 
   return (
     <section className="relative overflow-hidden bg-[#050505]">
-      <div className="relative w-full min-h-[520px] h-[560px] sm:h-[620px] lg:h-[700px] bg-[#080808] flex items-center">
+      <div className="relative w-full min-h-[420px] h-[72dvh] max-h-[680px] sm:min-h-[540px] sm:h-[78dvh] sm:max-h-[720px] lg:h-[82dvh] lg:max-h-[760px] bg-[#080808] flex items-center">
         <div
           aria-hidden="true"
           className={`pointer-events-none absolute inset-0 p-6 transition-transform duration-[9000ms] ease-out sm:p-10 lg:p-14 ${
@@ -184,7 +184,7 @@ export const Hero: React.FC<HeroProps> = ({ featuredPerfumes }) => {
             </span>
 
             {/* Título principal */}
-            <h1 className="hero-line-2 font-serif text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-normal text-[#FAF7F0] tracking-tight leading-[1.05] mb-3 break-words">
+            <h1 className="hero-line-2 font-serif text-[clamp(2.25rem,8vw,4.5rem)] font-normal text-[#FAF7F0] tracking-tight leading-[1.05] mb-3 break-words">
               WILDCARD
             </h1>
 

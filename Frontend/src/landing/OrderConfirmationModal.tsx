@@ -92,7 +92,7 @@ export const OrderConfirmationModal: React.FC<OrderConfirmationModalProps> = ({
     >
       <div className="fixed inset-0 -z-10" onClick={onClose} />
 
-      <div className="relative bg-[#111111] border border-[#D4AF37]/40 rounded-xl max-w-lg w-full p-6 sm:p-8 shadow-2xl text-center animate-in zoom-in-95 duration-200">
+      <div className="relative bg-[#111111] border border-[#D4AF37]/40 rounded-xl max-w-lg w-full max-h-[92dvh] overflow-y-auto p-5 sm:p-8 shadow-2xl text-center animate-in zoom-in-95 duration-200">
         <div className="mb-4 flex justify-center">
           <BrandLogo variant="monogram" size="md" />
         </div>

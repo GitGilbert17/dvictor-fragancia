@@ -20,6 +20,10 @@ class RealtimeClient {
   private listeners: Map<string, Set<Listener>> = new Map();
   private reconnectTimer: any = null;
   private isConnecting = false;
+  private consecutiveFailures = 0;
+  private hasEverConnected = false;
+  private windowEventsInitialized = false;
+  private readonly maxRetries = 2;
 
   private connect() {
     if (typeof window === 'undefined') return;
@@ -41,6 +45,8 @@ class RealtimeClient {
 
       this.es.onopen = () => {
         this.isConnecting = false;
+        this.consecutiveFailures = 0;
+        this.hasEverConnected = true;
       };
 
       this.es.onerror = () => {
@@ -49,23 +55,31 @@ class RealtimeClient {
           this.es.close();
           this.es = null;
         }
+        this.consecutiveFailures += 1;
         clearTimeout(this.reconnectTimer);
-        // Reconexión automática exponencial / periódica a los 4s
-        this.reconnectTimer = setTimeout(() => this.connect(), 4000);
+        if (this.consecutiveFailures < this.maxRetries) {
+          const delay = 4000 * this.consecutiveFailures;
+          this.reconnectTimer = setTimeout(() => this.connect(), delay);
+        }
       };
     } catch (e) {
       this.isConnecting = false;
+      this.consecutiveFailures += 1;
       clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = setTimeout(() => this.connect(), 6000);
+      if (this.consecutiveFailures < this.maxRetries) {
+        this.reconnectTimer = setTimeout(() => this.connect(), 6000);
+      }
     }
   }
 
   private initWindowEvents() {
-    if (typeof window === 'undefined') return;
+    if (typeof window === 'undefined' || this.windowEventsInitialized) return;
+    this.windowEventsInitialized = true;
     // Si el usuario cambia de pestaña y vuelve, sincronizamos de inmediato
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
+      if (document.visibilityState === 'visible' && this.hasEverConnected) {
         if (!this.es || this.es.readyState === EventSource.CLOSED) {
+          this.consecutiveFailures = 0;
           this.connect();
         }
         this.emit('products_updated');

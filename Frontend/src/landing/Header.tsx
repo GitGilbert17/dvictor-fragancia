@@ -99,21 +99,21 @@ export const Header: React.FC<HeaderProps> = ({
         </nav>
 
         {/* Zone 3: Search Bar & Bag */}
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {/* Quick Search Button / Input */}
           <button
             onClick={onOpenSearch}
-            className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 bg-[#111] hover:bg-[#191919] border border-[#2a2a2a] rounded-md text-xs text-[#888] hover:text-[#FAF7F0] transition-colors cursor-pointer"
+            className="flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 min-h-[38px] bg-[#111] hover:bg-[#191919] border border-[#2a2a2a] rounded-md text-xs text-[#888] hover:text-[#FAF7F0] transition-colors cursor-pointer"
             aria-label="Buscar fragancias"
           >
-            <Search className="w-3.5 h-3.5 text-[#D4AF37] shrink-0" />
+            <Search className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#D4AF37] shrink-0" />
             <span className="hidden sm:inline text-[11px]">Buscar fragancia...</span>
           </button>
 
           {/* Shopping Bag Button (MaxAroma style) */}
           <button
             onClick={onOpenCart}
-            className="btn-impact flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 sm:py-2 bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] rounded-md font-sans text-xs font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-md shrink-0"
+            className="btn-impact flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 min-h-[38px] bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] rounded-md font-sans text-xs font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer shadow-md shrink-0"
             aria-label="Abrir carrito"
           >
             <ShoppingBag className="w-4 h-4" />
@@ -126,8 +126,9 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Mobile hamburger */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="lg:hidden p-2 text-[#FAF7F0] hover:text-[#D4AF37] transition-colors"
-            aria-label="Abrir menú"
+            className="lg:hidden min-w-[38px] min-h-[38px] flex items-center justify-center text-[#FAF7F0] hover:text-[#D4AF37] transition-colors cursor-pointer"
+            aria-label={mobileMenuOpen ? 'Cerrar menú' : 'Abrir menú'}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -135,28 +136,36 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Mobile Drawer Navigation */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden bg-[#0a0a0a] border-b border-[#222] px-6 py-4 space-y-3 font-sans text-xs uppercase tracking-wider">
+      <div
+        className={`lg:hidden overflow-hidden transition-all duration-300 ease-out bg-[#0a0a0a] ${
+          mobileMenuOpen ? 'max-h-60 border-b border-[#222] opacity-100' : 'max-h-0 opacity-0 pointer-events-none'
+        }`}
+      >
+        <div className="px-4 sm:px-6 py-3 space-y-1 font-sans text-xs uppercase tracking-wider">
           <button
             onClick={() => handleNavClick('inicio')}
-            className="block w-full text-left py-1.5 text-[#FAF7F0]"
+            className={`block w-full text-left py-3 px-2 rounded transition-colors ${
+              activeTab === 'inicio' ? 'text-[#D4AF37] bg-[#141414]' : 'text-[#FAF7F0]'
+            }`}
           >
             Inicio
           </button>
           <button
             onClick={() => handleNavClick('catalogo')}
-            className="block w-full text-left py-1.5 text-[#FAF7F0]"
+            className={`block w-full text-left py-3 px-2 rounded transition-colors ${
+              activeTab === 'catalogo' ? 'text-[#D4AF37] bg-[#141414]' : 'text-[#FAF7F0]'
+            }`}
           >
             Catálogo Completo
           </button>
           <button
             onClick={() => handleNavClick('destacados')}
-            className="block w-full text-left py-1.5 text-[#B8B8B8]"
+            className="block w-full text-left py-3 px-2 rounded text-[#B8B8B8] hover:text-[#FAF7F0] transition-colors"
           >
             Destacados
           </button>
         </div>
-      )}
+      </div>
     </header>
   );
 };

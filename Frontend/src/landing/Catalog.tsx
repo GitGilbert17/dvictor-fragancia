@@ -171,7 +171,7 @@ export const Catalog: React.FC<CatalogProps> = ({
           </div>
 
           {/* Quick Segmented Gender Control */}
-          <div className="flex items-center gap-1 bg-[#050505] p-1 rounded-md border border-[#262626] w-full sm:w-auto overflow-x-auto">
+          <div className="flex items-center gap-1 bg-[#050505] p-1 rounded-md border border-[#262626] w-full sm:w-auto overflow-x-auto no-scrollbar">
             {(['Todos', 'Hombre', 'Mujer', 'Unisex'] as const).map((genderOption) => (
               <button
                 key={genderOption}
@@ -369,6 +369,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                           className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                           referrerPolicy="no-referrer"
                           loading="lazy"
+                          decoding="async"
                         />
 
                         {/* Badges */}
@@ -431,8 +432,8 @@ export const Catalog: React.FC<CatalogProps> = ({
                         </div>
 
                         {/* Price & Action Button */}
-                        <div className="pt-3 border-t border-[#1f1f1f] flex items-center justify-between gap-2">
-                          <div className="flex flex-col">
+                        <div className="pt-3 border-t border-[#1f1f1f] flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-col shrink-0">
                             <span className="text-[9px] uppercase tracking-wider text-[#B8B8B8] font-sans">
                               Desde
                             </span>
@@ -446,7 +447,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="btn-impact px-3 py-2 rounded-md font-sans text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]"
+                            className="btn-impact px-2.5 sm:px-3 py-2 rounded-md font-sans text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]"
                             aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
                           >
                             <MessageCircle className="w-3.5 h-3.5" />

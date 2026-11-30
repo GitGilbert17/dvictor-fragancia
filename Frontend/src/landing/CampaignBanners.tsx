@@ -58,23 +58,25 @@ export const CampaignBanners: React.FC<CampaignBannersProps> = ({
             >
               <div
                 onClick={() => onSelectPerfumeById(perfume.id)}
-                className="hover-gold-glow group relative aspect-[4/3] sm:aspect-[16/11] rounded-lg overflow-hidden cursor-pointer bg-[#0c0c0c] border border-[#222] hover:border-[#D4AF37]/50 shadow-xl"
+                className="hover-gold-glow group relative min-h-[270px] aspect-[4/3] sm:aspect-[16/11] rounded-lg overflow-hidden cursor-pointer bg-[#0c0c0c] border border-[#222] hover:border-[#D4AF37]/50 shadow-xl"
               >
                 <img
                   src={perfume.image || FALLBACK_IMAGE}
                   alt={`${perfume.house} ${perfume.name}`}
+                  loading="lazy"
+                  decoding="async"
                   className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
                   referrerPolicy="no-referrer"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-6 sm:p-8 text-center flex flex-col items-center">
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-sans font-semibold text-[#D4AF37] mb-1.5">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-8 text-center flex flex-col items-center">
+                  <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-sans font-semibold text-[#D4AF37] mb-1 sm:mb-1.5">
                     {perfume.category === 'Nicho' ? 'Alta Perfumería de Autor' : 'Descubrir Novedades'}
                   </span>
-                  <h3 className="font-serif text-2xl sm:text-3xl lg:text-4xl text-[#FAF7F0] font-normal leading-tight">
+                  <h3 className="font-serif text-[clamp(1.35rem,4.5vw,2.25rem)] text-[#FAF7F0] font-normal leading-tight line-clamp-2">
                     {perfume.house.toUpperCase()}: <span className="italic">{perfume.name}</span>
                   </h3>
-                  <p className="text-xs sm:text-sm text-[#F5E6B3] font-sans mt-1.5 max-w-sm font-light">
+                  <p className="text-xs sm:text-sm text-[#F5E6B3] font-sans mt-1.5 max-w-sm font-light line-clamp-2">
                     {notesLine(perfume)}
                   </p>
                   <div className="mt-4">

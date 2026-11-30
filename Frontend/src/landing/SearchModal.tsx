@@ -56,11 +56,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-start justify-center pt-20 p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-start justify-center pt-6 sm:pt-20 p-3 sm:p-4"
     >
       <div className="fixed inset-0 -z-10" onClick={onClose} />
 
-      <div className="relative bg-[#111111] border border-[#262626] rounded-xl max-w-xl w-full p-6 shadow-2xl animate-in zoom-in-95 duration-200">
+      <div className="relative bg-[#111111] border border-[#262626] rounded-xl max-w-xl w-full max-h-[88dvh] flex flex-col p-4 sm:p-6 shadow-2xl animate-in zoom-in-95 duration-200">
         <div className="flex items-center justify-between pb-3 border-b border-[#262626]">
           <div className="flex items-center gap-2 text-xs text-[#D4AF37] font-semibold uppercase tracking-wider">
             <Search className="w-4 h-4" />
