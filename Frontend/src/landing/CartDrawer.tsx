@@ -486,10 +486,10 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                   onClick={submitOrderToBackend}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full py-2.5 bg-[#25D366]/15 hover:bg-[#25D366]/25 border border-[#25D366]/40 text-[#25D366] hover:text-white rounded-md font-sans text-xs font-semibold uppercase tracking-[0.14em] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full py-3 bg-[#25D366] hover:bg-[#20ba59] text-[#050505] font-bold rounded-md font-sans text-xs uppercase tracking-[0.14em] transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-[0_4px_16px_rgba(37,211,102,0.3)]"
                 >
-                  <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                  <span>Pedir por WhatsApp al Proveedor</span>
+                  <MessageCircle className="w-4 h-4 text-[#050505]" />
+                  <span>Comprar por WhatsApp</span>
                 </a>
               </div>
             ) : (

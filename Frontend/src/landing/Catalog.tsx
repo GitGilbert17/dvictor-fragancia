@@ -16,14 +16,15 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Search, SlidersHorizontal, MessageCircle, Eye, RotateCcw, Sparkles } from 'lucide-react';
+import { Search, SlidersHorizontal, ShoppingBag, Eye, RotateCcw, Check } from 'lucide-react';
 import { Perfume, PerfumeSize, FilterState, Gender, OlfactoryFamily } from '../types';
-import { whatsappPerfumeBuyUrl } from '../config';
 import { Reveal } from '../components/Reveal';
 
 interface CatalogProps {
   perfumes: Perfume[];
   onSelectPerfume: (perfume: Perfume) => void;
+  /** Agrega un perfume con la presentación elegida a la bolsa. */
+  onAddToCart: (perfume: Perfume, sizeMl: number, priceDOP: number) => void;
   initialFilter?: Partial<FilterState>;
 }
 
@@ -34,6 +35,7 @@ const sizeHasStock = (size: PerfumeSize): boolean =>
 export const Catalog: React.FC<CatalogProps> = ({
   perfumes,
   onSelectPerfume,
+  onAddToCart,
   initialFilter,
 }) => {
   const [filters, setFilters] = useState<FilterState>({
@@ -48,6 +50,8 @@ export const Catalog: React.FC<CatalogProps> = ({
 
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
   const [selectedSizes, setSelectedSizes] = useState<Record<string, number>>({});
+  // Para mostrar feedback visual "✓ Agregado" al pulsar el botón
+  const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
 
   const families: OlfactoryFamily[] = [
     'Amaderada',
@@ -385,7 +389,17 @@ export const Catalog: React.FC<CatalogProps> = ({
                 {filteredPerfumes.map((perfume, index) => {
                   const selectedIdx = selectedSizes[perfume.id] ?? 0;
                   const currentSize = perfume.sizes[selectedIdx] || perfume.sizes[0];
-                  const buyUrl = whatsappPerfumeBuyUrl(perfume, currentSize, 1);
+                  const itemKey = `${perfume.id}-${currentSize.ml}`;
+                  const isJustAdded = !!addedItems[itemKey];
+
+                  const handleAdd = (e: React.MouseEvent) => {
+                    e.stopPropagation();
+                    onAddToCart(perfume, currentSize.ml, currentSize.priceDOP);
+                    setAddedItems((prev) => ({ ...prev, [itemKey]: true }));
+                    setTimeout(() => {
+                      setAddedItems((prev) => ({ ...prev, [itemKey]: false }));
+                    }, 1800);
+                  };
 
                   return (
                     <Reveal key={perfume.id} delay={(index % 3) * 0.08} className="h-full">
@@ -479,7 +493,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                             </div>
                           </div>
 
-                          {/* Price & Direct WhatsApp Purchase Button */}
+                          {/* Price & Add to Cart Button */}
                           <div className="pt-3 border-t border-[#1f1f1f] flex items-center justify-between gap-2">
                             <div className="flex flex-col shrink-0">
                               <span className="text-[9px] uppercase tracking-wider text-[#888] font-sans">
@@ -490,17 +504,28 @@ export const Catalog: React.FC<CatalogProps> = ({
                               </span>
                             </div>
 
-                            <a
-                              href={buyUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              onClick={(e) => e.stopPropagation()}
-                              className="btn-impact px-3.5 sm:px-4 py-2 rounded-md font-sans text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] shadow-[0_2px_12px_rgba(212,175,55,0.3)] hover:shadow-[0_4px_16px_rgba(255,215,106,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
-                              aria-label={`Comprar ${perfume.name} ${currentSize.ml}ml por WhatsApp`}
+                            <button
+                              type="button"
+                              onClick={handleAdd}
+                              className={`btn-impact px-3.5 sm:px-4 py-2 rounded-md font-sans text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap ${
+                                isJustAdded
+                                  ? 'bg-[#25D366] text-[#050505] shadow-[0_2px_12px_rgba(37,211,102,0.4)]'
+                                  : 'bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] shadow-[0_2px_12px_rgba(212,175,55,0.3)] hover:shadow-[0_4px_16px_rgba(255,215,106,0.5)]'
+                              } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]`}
+                              aria-label={`Agregar ${perfume.name} ${currentSize.ml}ml a la bolsa`}
                             >
-                              <MessageCircle className="w-3.5 h-3.5 text-[#050505] shrink-0" />
-                              <span>Comprar</span>
-                            </a>
+                              {isJustAdded ? (
+                                <>
+                                  <Check className="w-3.5 h-3.5 text-[#050505] shrink-0" />
+                                  <span>Agregado</span>
+                                </>
+                              ) : (
+                                <>
+                                  <ShoppingBag className="w-3.5 h-3.5 text-[#050505] shrink-0" />
+                                  <span>Agregar a Bolsa</span>
+                                </>
+                              )}
+                            </button>
                           </div>
                         </div>
                       </article>

@@ -161,6 +161,35 @@ export default function App() {
   }, [perfumes]);
 
   // Cart operations
+  const handleAddToCart = (perfume: Perfume, sizeMl: number, priceDOP: number) => {
+    setCart((prev) => {
+      const existing = prev.find(
+        (item) => item.perfume.id === perfume.id && item.sizeMl === sizeMl
+      );
+      const stockLimit = resolveStockLimit(perfume, sizeMl);
+
+      if (existing) {
+        if (existing.quantity >= stockLimit) return prev;
+        return prev.map((item) =>
+          item.perfume.id === perfume.id && item.sizeMl === sizeMl
+            ? { ...item, quantity: item.quantity + 1 }
+            : item
+        );
+      }
+
+      return [
+        ...prev,
+        {
+          perfume,
+          sizeMl,
+          priceDOP,
+          quantity: 1,
+        },
+      ];
+    });
+    setIsCartOpen(true);
+  };
+
   const handleUpdateQuantity = (perfumeId: string, sizeMl: number, delta: number) => {
     setCart((prev) =>
       prev
@@ -309,6 +338,7 @@ export default function App() {
             <Catalog
               perfumes={catalogPerfumes}
               onSelectPerfume={(perfume) => setSelectedPerfume(perfume)}
+              onAddToCart={handleAddToCart}
             />
           </div>
         )}
