@@ -161,7 +161,7 @@ export default function App() {
   }, [perfumes]);
 
   // Cart operations
-  const handleAddToCart = (perfume: Perfume, sizeMl: number, priceDOP: number) => {
+  const handleAddToCart = (perfume: Perfume, sizeMl: number, priceDOP: number, quantityToAdd: number = 1) => {
     setCart((prev) => {
       const existing = prev.find(
         (item) => item.perfume.id === perfume.id && item.sizeMl === sizeMl
@@ -169,10 +169,10 @@ export default function App() {
       const stockLimit = resolveStockLimit(perfume, sizeMl);
 
       if (existing) {
-        if (existing.quantity >= stockLimit) return prev;
+        const nextQty = Math.min(existing.quantity + quantityToAdd, stockLimit);
         return prev.map((item) =>
           item.perfume.id === perfume.id && item.sizeMl === sizeMl
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, quantity: nextQty }
             : item
         );
       }
@@ -183,7 +183,7 @@ export default function App() {
           perfume,
           sizeMl,
           priceDOP,
-          quantity: 1,
+          quantity: Math.min(quantityToAdd, stockLimit),
         },
       ];
     });
@@ -309,6 +309,7 @@ export default function App() {
                 <CampaignBanners
                   perfumes={featuredList}
                   onSelectPerfumeById={handleSelectPerfumeById}
+                  onAddToCart={handleAddToCart}
                 />
               </div>
             )}
@@ -322,6 +323,7 @@ export default function App() {
                   subtitle="Todas Nuestras Fragancias"
                   perfumes={catalogPerfumes}
                   onSelectPerfume={(perfume) => setSelectedPerfume(perfume)}
+                  onAddToCart={handleAddToCart}
                   onSeeMore={() => handleNavigate('catalogo')}
                   enableScrollReveal={true}
                 />
@@ -353,6 +355,7 @@ export default function App() {
       <ProductDetailModal
         perfume={selectedPerfume}
         onClose={() => setSelectedPerfume(null)}
+        onAddToCart={handleAddToCart}
       />
 
       {/* Cart & Dominican Checkout Slide-over Drawer */}

@@ -12,9 +12,8 @@
  */
 
 import React, { useRef, useState, useEffect } from 'react';
-import { Flame, MessageCircle } from 'lucide-react';
+import { Flame, ShoppingBag, Check } from 'lucide-react';
 import { Perfume } from '../types';
-import { whatsappPerfumePriceUrl } from '../config';
 import { Reveal } from '../components/Reveal';
 
 interface PerfumeCarouselProps {
@@ -22,6 +21,7 @@ interface PerfumeCarouselProps {
   subtitle?: string;
   perfumes: Perfume[];
   onSelectPerfume: (perfume: Perfume) => void;
+  onAddToCart?: (perfume: Perfume, sizeMl: number, priceDOP: number) => void;
   onSeeMore?: () => void;
   isHot?: boolean;
   enableScrollReveal?: boolean;
@@ -106,10 +106,12 @@ export const PerfumeCarousel: React.FC<PerfumeCarouselProps> = ({
   subtitle,
   perfumes,
   onSelectPerfume,
+  onAddToCart,
   onSeeMore,
   isHot = false,
   enableScrollReveal,
 }) => {
+  const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
 
@@ -371,18 +373,40 @@ export const PerfumeCarousel: React.FC<PerfumeCarouselProps> = ({
               ))}
             </div>
 
-            <a
-              href={whatsappPerfumePriceUrl(perfume)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => e.stopPropagation()}
-              onPointerDown={(e) => e.stopPropagation()}
-              aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
-              className="mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded border border-[#D4AF37]/60 bg-[#D4AF37]/10 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#050505] text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
-            >
-              <MessageCircle className="w-3 h-3" />
-              <span>Consultar precio</span>
-            </a>
+            {onAddToCart ? (
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const defaultSize = perfume.sizes[0];
+                  if (defaultSize) {
+                    onAddToCart(perfume, defaultSize.ml, defaultSize.priceDOP);
+                    setAddedItems((prev) => ({ ...prev, [perfume.id]: true }));
+                    setTimeout(() => {
+                      setAddedItems((prev) => ({ ...prev, [perfume.id]: false }));
+                    }, 1800);
+                  }
+                }}
+                onPointerDown={(e) => e.stopPropagation()}
+                className={`mt-2 inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded text-[10px] sm:text-[11px] font-sans font-semibold uppercase tracking-wider transition-all duration-200 cursor-pointer ${
+                  addedItems[perfume.id]
+                    ? 'bg-[#25D366] text-[#050505]'
+                    : 'border border-[#D4AF37]/60 bg-[#D4AF37]/15 text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#050505]'
+                }`}
+              >
+                {addedItems[perfume.id] ? (
+                  <>
+                    <Check className="w-3 h-3 text-[#050505]" />
+                    <span>Agregado</span>
+                  </>
+                ) : (
+                  <>
+                    <ShoppingBag className="w-3 h-3" />
+                    <span>Agregar a Bolsa</span>
+                  </>
+                )}
+              </button>
+            ) : null}
           </div>
         </ScrollRevealCard>
       </div>

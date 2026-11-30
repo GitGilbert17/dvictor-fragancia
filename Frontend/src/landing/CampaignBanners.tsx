@@ -9,8 +9,8 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-import React from 'react';
-import { MessageCircle, Sparkles, Eye } from 'lucide-react';
+import React, { useState } from 'react';
+import { MessageCircle, Sparkles, Eye, ShoppingBag, Check } from 'lucide-react';
 import { Perfume } from '../types';
 import { whatsappPerfumeBuyUrl } from '../config';
 import { Reveal } from '../components/Reveal';
@@ -18,6 +18,7 @@ import { Reveal } from '../components/Reveal';
 interface CampaignBannersProps {
   perfumes: Perfume[];
   onSelectPerfumeById: (perfumeId: string) => void;
+  onAddToCart?: (perfume: Perfume, sizeMl: number, priceDOP: number) => void;
 }
 
 const FALLBACK_IMAGE = '/assets/images/hero_luxury_perfume_1793299734093.jpg';
@@ -28,7 +29,9 @@ const notesLine = (perfume: Perfume) =>
 export const CampaignBanners: React.FC<CampaignBannersProps> = ({
   perfumes,
   onSelectPerfumeById,
+  onAddToCart,
 }) => {
+  const [addedItems, setAddedItems] = useState<Record<string, boolean>>({});
   // Sin perfumes destacados no hay nada que mostrar.
   if (!perfumes || perfumes.length === 0) return null;
 
@@ -105,6 +108,37 @@ export const CampaignBanners: React.FC<CampaignBannersProps> = ({
 
                     {/* Botones de acción en la tarjeta destacada */}
                     <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                      {onAddToCart && defaultSize && (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onAddToCart(perfume, defaultSize.ml, defaultSize.priceDOP);
+                            setAddedItems((prev) => ({ ...prev, [perfume.id]: true }));
+                            setTimeout(() => {
+                              setAddedItems((prev) => ({ ...prev, [perfume.id]: false }));
+                            }, 1800);
+                          }}
+                          className={`btn-impact px-4 py-2.5 text-xs font-sans font-bold tracking-wider uppercase rounded transition-all duration-300 cursor-pointer flex items-center gap-1.5 ${
+                            addedItems[perfume.id]
+                              ? 'bg-[#25D366] text-[#050505]'
+                              : 'bg-[#181818] border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#050505]'
+                          }`}
+                        >
+                          {addedItems[perfume.id] ? (
+                            <>
+                              <Check className="w-3.5 h-3.5 text-[#050505]" />
+                              <span>Agregado</span>
+                            </>
+                          ) : (
+                            <>
+                              <ShoppingBag className="w-3.5 h-3.5" />
+                              <span>Agregar a Bolsa</span>
+                            </>
+                          )}
+                        </button>
+                      )}
+
                       <a
                         href={buyUrl}
                         target="_blank"

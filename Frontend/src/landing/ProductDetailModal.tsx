@@ -16,21 +16,24 @@
  */
 
 import React, { useEffect, useState } from 'react';
-import { X, MessageCircle, Truck, ShieldCheck } from 'lucide-react';
+import { X, MessageCircle, Truck, ShieldCheck, ShoppingBag, Check } from 'lucide-react';
 import { Perfume, PerfumeSize } from '../types';
 import { whatsappPerfumeBuyUrl } from '../config';
 
 interface ProductDetailModalProps {
   perfume: Perfume | null;
   onClose: () => void;
+  onAddToCart?: (perfume: Perfume, sizeMl: number, priceDOP: number, quantity?: number) => void;
 }
 
 export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
   perfume,
   onClose,
+  onAddToCart,
 }) => {
   const [selectedSizeIndex, setSelectedSizeIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const [justAdded, setJustAdded] = useState(false);
 
   // Al cambiar de perfume, reiniciamos la presentación y la cantidad.
   useEffect(() => {
@@ -184,6 +187,34 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                       +
                     </button>
                   </div>
+
+                  {onAddToCart && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onAddToCart(perfume, currentSize.ml, currentSize.priceDOP, quantity);
+                        setJustAdded(true);
+                        setTimeout(() => setJustAdded(false), 2000);
+                      }}
+                      className={`py-3.5 px-5 rounded font-sans text-xs uppercase tracking-[0.16em] font-bold transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer ${
+                        justAdded
+                          ? 'bg-[#25D366] text-[#050505]'
+                          : 'bg-[#181818] border border-[#D4AF37] text-[#D4AF37] hover:bg-[#D4AF37] hover:text-[#050505]'
+                      }`}
+                    >
+                      {justAdded ? (
+                        <>
+                          <Check className="w-4 h-4 text-[#050505] shrink-0" />
+                          <span>¡Agregado!</span>
+                        </>
+                      ) : (
+                        <>
+                          <ShoppingBag className="w-4 h-4 shrink-0" />
+                          <span>Agregar a Bolsa</span>
+                        </>
+                      )}
+                    </button>
+                  )}
 
                   <a
                     href={whatsappPerfumeBuyUrl(perfume, currentSize, quantity)}
