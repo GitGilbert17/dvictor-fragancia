@@ -7,6 +7,9 @@
  *           - 'products_updated' -> La Landing Page / Catálogo actualizan sus productos.
  *           - 'orders_updated'   -> El Panel Admin actualiza la lista de pedidos y badge.
  *         También sincroniza automáticamente cuando el usuario regresa a la pestaña.
+ *
+ *         NOTA: Cuando el backend no está disponible, se detiene automáticamente
+ *         después de maxRetries intentos y NO sigue intentando conectar.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
@@ -22,11 +25,16 @@ class RealtimeClient {
   private isConnecting = false;
   private consecutiveFailures = 0;
   private hasEverConnected = false;
+  /** Backend nunca respondió y se agotaron los reintentos — no conectar más. */
+  private permanentlyDisabled = false;
   private windowEventsInitialized = false;
+  /** Reintentos máximos cuando el backend no responde antes de rendirse. */
   private readonly maxRetries = 2;
 
   private connect() {
     if (typeof window === 'undefined') return;
+    // Si ya se rindió, no intentar más
+    if (this.permanentlyDisabled) return;
     if (this.es && (this.es.readyState === EventSource.OPEN || this.es.readyState === EventSource.CONNECTING)) {
       return;
     }
@@ -51,6 +59,7 @@ class RealtimeClient {
 
       this.es.onerror = () => {
         this.isConnecting = false;
+        // Cerrar inmediatamente para evitar que el navegador reintente por su cuenta
         if (this.es) {
           this.es.close();
           this.es = null;
@@ -58,8 +67,11 @@ class RealtimeClient {
         this.consecutiveFailures += 1;
         clearTimeout(this.reconnectTimer);
         if (this.consecutiveFailures < this.maxRetries) {
-          const delay = 4000 * this.consecutiveFailures;
+          const delay = 5000 * this.consecutiveFailures;
           this.reconnectTimer = setTimeout(() => this.connect(), delay);
+        } else if (!this.hasEverConnected) {
+          // Backend nunca estuvo disponible — desactivar permanentemente
+          this.permanentlyDisabled = true;
         }
       };
     } catch (e) {
@@ -68,6 +80,8 @@ class RealtimeClient {
       clearTimeout(this.reconnectTimer);
       if (this.consecutiveFailures < this.maxRetries) {
         this.reconnectTimer = setTimeout(() => this.connect(), 6000);
+      } else if (!this.hasEverConnected) {
+        this.permanentlyDisabled = true;
       }
     }
   }
@@ -76,10 +90,12 @@ class RealtimeClient {
     if (typeof window === 'undefined' || this.windowEventsInitialized) return;
     this.windowEventsInitialized = true;
     // Si el usuario cambia de pestaña y vuelve, sincronizamos de inmediato
+    // SOLO si el backend alguna vez respondió (hasEverConnected)
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && this.hasEverConnected) {
         if (!this.es || this.es.readyState === EventSource.CLOSED) {
           this.consecutiveFailures = 0;
+          this.permanentlyDisabled = false;
           this.connect();
         }
         this.emit('products_updated');

@@ -63,14 +63,19 @@ export default function App() {
   // Catálogo sincronizado con el Backend (solo productos visibles en el Panel Admin)
   const [perfumes, setPerfumes] = useState<Perfume[]>([]);
   const [isLoadingPerfumes, setIsLoadingPerfumes] = useState(false);
+  /** true si el backend respondió al menos una vez con éxito */
+  const [backendAvailable, setBackendAvailable] = useState(false);
 
   const loadPerfumes = async () => {
     try {
       setIsLoadingPerfumes(true);
       const data = await productService.getClientPerfumes(true);
+      if (data && data.length > 0) {
+        setBackendAvailable(true);
+      }
       setPerfumes(data || []);
     } catch (err) {
-      console.warn('Backend no disponible, no se pudo cargar el catálogo:', err);
+      console.warn('Backend no disponible, usando catálogo estático.');
     } finally {
       setIsLoadingPerfumes(false);
     }
@@ -82,6 +87,7 @@ export default function App() {
     // Sincronización en tiempo real: si un administrador edita un perfume,
     // actualiza el precio, cambia el stock o la disponibilidad, la Landing Page
     // y el catálogo se refrescan automáticamente para el cliente.
+    // Solo se suscribe — el realtimeService gestiona los reintentos SSE.
     const unsubscribe = realtime.on('products_updated', () => {
       loadPerfumes();
     });
@@ -89,10 +95,9 @@ export default function App() {
     return () => unsubscribe();
   }, []);
 
-  // Al abrir la bolsa, refrescamos el catálogo para trabajar con el stock actual
-  // del Panel Admin (y no con una copia vieja en memoria).
+  // Al abrir la bolsa, refrescamos el catálogo SOLO si el backend está disponible
   useEffect(() => {
-    if (isCartOpen) loadPerfumes();
+    if (isCartOpen && backendAvailable) loadPerfumes();
   }, [isCartOpen]);
 
   // Carrito en memoria (sin persistencia): vive solo mientras la pestaña esté
