@@ -219,9 +219,20 @@ export default function App() {
   };
 
   const handleScrollToSection = (sectionId: string) => {
-    const el = document.getElementById(sectionId);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (activeTab !== 'inicio') {
+      setActiveTab('inicio');
+      setTabKey((k) => k + 1);
+      setTimeout(() => {
+        const el = document.getElementById(sectionId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 150);
+    } else {
+      const el = document.getElementById(sectionId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
     }
   };
 
@@ -251,12 +262,16 @@ export default function App() {
           <div key={`inicio-${tabKey}`} className="page-transition-enter">
             {/* 1. Inicio (Hero): fondo Wildcard permanente + slider de perfumes
                 DESTACADOS del catálogo cuando los hay. */}
-            <Hero featuredPerfumes={featuredList} />
+            <Hero
+              featuredPerfumes={featuredList}
+              onShopClick={() => handleNavigate('catalogo')}
+              onExploreFeatured={() => handleScrollToSection('destacados')}
+            />
 
             {/* 2. Fragancias Destacadas: todos los perfumes marcados como destacados,
                 con el mismo formato de tarjeta grande y su enlace a WhatsApp. */}
             {featuredList.length > 0 && (
-              <div id="destacados">
+              <div id="destacados" className="scroll-mt-20">
                 <CampaignBanners
                   perfumes={featuredList}
                   onSelectPerfumeById={handleSelectPerfumeById}

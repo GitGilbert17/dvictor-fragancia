@@ -19,7 +19,7 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
-import { Perfume } from './types';
+import { Perfume, PerfumeSize } from './types';
 
 /** Número de WhatsApp de la tienda (formato internacional, sin '+' ni espacios). */
 export const WHATSAPP_NUMBER: string =
@@ -29,7 +29,33 @@ export const WHATSAPP_NUMBER: string =
 export const whatsappUrl = (message: string, number: string = WHATSAPP_NUMBER): string =>
   `https://wa.me/${number}?text=${encodeURIComponent(message)}`;
 
+/** Enlace de consulta rápida de precio y disponibilidad por WhatsApp */
 export const whatsappPerfumePriceUrl = (perfume: Perfume): string =>
   whatsappUrl(
     `Hola, quisiera saber el precio y la disponibilidad de ${perfume.house} ${perfume.name}. Gracias.`
   );
+
+/** Enlace directo de compra por WhatsApp con mensaje automático completo y detallado */
+export const whatsappPerfumeBuyUrl = (
+  perfume: Perfume,
+  selectedSize?: PerfumeSize,
+  quantity: number = 1
+): string => {
+  const size = selectedSize || perfume.sizes[0];
+  const sizeStr = size?.ml ? `${size.ml} ml` : '';
+  const priceStr = size?.priceDOP ? `RD$ ${size.priceDOP.toLocaleString()}` : '';
+  const total = size?.priceDOP ? (size.priceDOP * quantity).toLocaleString() : '';
+  const qtyStr = quantity > 1 ? `\n📦 *Cantidad:* ${quantity} unidades\n💰 *Total:* RD$ ${total}` : '';
+
+  const message = `¡Hola, D' Victor Fragancias! 👋
+Me interesa comprar la siguiente fragancia:
+
+✨ *Perfume:* ${perfume.name}
+🏛️ *Casa:* ${perfume.house}
+📏 *Presentación:* ${sizeStr}
+💵 *Precio unitario:* ${priceStr}${qtyStr}
+
+¿Tienen disponibilidad inmediata para entrega? ¿Cuáles son los métodos de pago y opciones de envío en República Dominicana? ¡Gracias!`;
+
+  return whatsappUrl(message);
+};

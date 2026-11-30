@@ -10,8 +10,9 @@
  */
 
 import React from 'react';
+import { MessageCircle, Sparkles, Eye } from 'lucide-react';
 import { Perfume } from '../types';
-import { whatsappPerfumePriceUrl } from '../config';
+import { whatsappPerfumeBuyUrl } from '../config';
 import { Reveal } from '../components/Reveal';
 
 interface CampaignBannersProps {
@@ -32,7 +33,7 @@ export const CampaignBanners: React.FC<CampaignBannersProps> = ({
   if (!perfumes || perfumes.length === 0) return null;
 
   return (
-    <div className="space-y-10 py-8 bg-[#050505]">
+    <div className="space-y-10 py-10 bg-[#050505]">
       {/* Divider con shimmer dorado animado */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="gold-shimmer-line" />
@@ -40,61 +41,100 @@ export const CampaignBanners: React.FC<CampaignBannersProps> = ({
 
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Encabezado de sección */}
-        <Reveal className="text-center mb-8">
-          <span className="text-[10px] uppercase tracking-[0.3em] text-[#D4AF37] font-sans font-semibold">
-            Campañas Exclusivas
-          </span>
-          <h2 className="font-serif text-2xl sm:text-3xl text-[#FAF7F0] mt-2 font-normal">
-            Fragancias <span className="italic">Destacadas</span>
+        <Reveal className="text-center mb-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-[10px] sm:text-xs uppercase tracking-[0.25em] font-sans font-semibold mb-3">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Selección Exclusiva de la Cava</span>
+          </div>
+          <h2 className="font-serif text-3xl sm:text-4xl text-[#FAF7F0] font-normal tracking-tight">
+            Los Más Destacados <span className="italic text-[#D4AF37]">del Mes</span>
           </h2>
+          <p className="font-sans text-xs sm:text-sm text-[#B8B8B8] max-w-xl mx-auto mt-2 font-light">
+            Las creaciones olfativas más codiciadas y elogiadas por nuestros clientes en República Dominicana.
+          </p>
         </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
-          {perfumes.map((perfume, index) => (
-            <Reveal
-              key={perfume.id}
-              direction={index % 2 === 0 ? 'left' : 'right'}
-              delay={0.1 + (index % 2) * 0.1}
-            >
-              <div
-                onClick={() => onSelectPerfumeById(perfume.id)}
-                className="hover-gold-glow group relative min-h-[270px] aspect-[4/3] sm:aspect-[16/11] rounded-lg overflow-hidden cursor-pointer bg-[#0c0c0c] border border-[#222] hover:border-[#D4AF37]/50 shadow-xl"
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          {perfumes.map((perfume, index) => {
+            const defaultSize = perfume.sizes[0];
+            const buyUrl = whatsappPerfumeBuyUrl(perfume, defaultSize, 1);
+
+            return (
+              <Reveal
+                key={perfume.id}
+                direction={index % 2 === 0 ? 'left' : 'right'}
+                delay={0.1 + (index % 2) * 0.1}
               >
-                <img
-                  src={perfume.image || FALLBACK_IMAGE}
-                  alt={`${perfume.house} ${perfume.name}`}
-                  loading="lazy"
-                  decoding="async"
-                  className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                  referrerPolicy="no-referrer"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/35 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-8 text-center flex flex-col items-center">
-                  <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-sans font-semibold text-[#D4AF37] mb-1 sm:mb-1.5">
-                    {perfume.category === 'Nicho' ? 'Alta Perfumería de Autor' : 'Descubrir Novedades'}
-                  </span>
-                  <h3 className="font-serif text-[clamp(1.35rem,4.5vw,2.25rem)] text-[#FAF7F0] font-normal leading-tight line-clamp-2">
-                    {perfume.house.toUpperCase()}: <span className="italic">{perfume.name}</span>
-                  </h3>
-                  <p className="text-xs sm:text-sm text-[#F5E6B3] font-sans mt-1.5 max-w-sm font-light line-clamp-2">
-                    {notesLine(perfume)}
-                  </p>
-                  <div className="mt-4">
-                    <a
-                      href={whatsappPerfumePriceUrl(perfume)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
-                      className="btn-impact inline-block px-5 py-2 border border-[#D4AF37]/60 hover:bg-[#D4AF37] hover:text-[#050505] text-[#FAF7F0] text-xs font-sans tracking-widest uppercase transition-all duration-300 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
-                    >
-                      Consultar precio
-                    </a>
+                <div
+                  onClick={() => onSelectPerfumeById(perfume.id)}
+                  className="hover-gold-glow group relative min-h-[300px] aspect-[4/3] sm:aspect-[16/11] rounded-xl overflow-hidden cursor-pointer bg-[#0c0c0c] border border-[#222] hover:border-[#D4AF37]/60 shadow-2xl transition-all duration-300"
+                >
+                  <img
+                    src={perfume.image || FALLBACK_IMAGE}
+                    alt={`${perfume.house} ${perfume.name}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                    referrerPolicy="no-referrer"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/10" />
+
+                  {/* Badge superior */}
+                  <div className="absolute top-4 left-4 z-10 flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#050505]/90 border border-[#D4AF37]/40 text-[#D4AF37] text-[10px] font-sans font-semibold uppercase tracking-widest shadow-md">
+                    <Sparkles className="w-3 h-3" />
+                    <span>Destacado del Mes</span>
+                  </div>
+
+                  <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7 text-center flex flex-col items-center z-10">
+                    <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.25em] font-sans font-semibold text-[#D4AF37] mb-1">
+                      {perfume.category === 'Nicho' ? 'Alta Perfumería de Nicho' : 'Diseñador Exclusivo'}
+                    </span>
+                    <h3 className="font-serif text-[clamp(1.35rem,4vw,2.15rem)] text-[#FAF7F0] font-normal leading-tight line-clamp-2">
+                      {perfume.house.toUpperCase()}: <span className="italic">{perfume.name}</span>
+                    </h3>
+                    <p className="text-xs sm:text-sm text-[#F5E6B3] font-sans mt-1.5 max-w-sm font-light line-clamp-2">
+                      {notesLine(perfume)}
+                    </p>
+
+                    {defaultSize?.priceDOP && (
+                      <div className="mt-2 text-xs font-sans text-[#FAF7F0]">
+                        <span className="text-[#888] text-[10px] uppercase tracking-wider mr-1">Presentación {defaultSize.ml} ml:</span>
+                        <span className="font-bold text-[#D4AF37] text-sm tabular-nums">RD$ {defaultSize.priceDOP.toLocaleString()}</span>
+                      </div>
+                    )}
+
+                    {/* Botones de acción en la tarjeta destacada */}
+                    <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                      <a
+                        href={buyUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        aria-label={`Comprar ${perfume.house} ${perfume.name} por WhatsApp`}
+                        className="btn-impact px-5 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] text-xs font-sans font-bold tracking-widest uppercase rounded transition-all duration-300 cursor-pointer shadow-[0_0_15px_rgba(212,175,55,0.35)] flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                      >
+                        <MessageCircle className="w-4 h-4 text-[#050505]" />
+                        <span>Comprar por WhatsApp</span>
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectPerfumeById(perfume.id);
+                        }}
+                        aria-label={`Ver ficha técnica de ${perfume.name}`}
+                        className="btn-impact px-4 py-2.5 bg-[#141414]/90 hover:bg-[#FAF7F0] text-[#FAF7F0] hover:text-[#050505] border border-[#444] hover:border-[#FAF7F0] text-xs font-sans font-medium tracking-wider uppercase rounded transition-all duration-300 cursor-pointer flex items-center gap-1.5"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Ver Ficha</span>
+                      </button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            </Reveal>
-          ))}
+              </Reveal>
+            );
+          })}
         </div>
       </section>
     </div>

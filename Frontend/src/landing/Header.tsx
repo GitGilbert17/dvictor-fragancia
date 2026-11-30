@@ -92,9 +92,9 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => handleNavClick('destacados')}
-            className="whitespace-nowrap shrink-0 text-[#B8B8B8] hover:text-[#FAF7F0] transition-colors py-1"
+            className="whitespace-nowrap shrink-0 text-[#B8B8B8] hover:text-[#D4AF37] transition-colors py-1 flex items-center gap-1 cursor-pointer"
           >
-            Destacados
+            <span>Destacados del Mes</span>
           </button>
         </nav>
 
@@ -160,9 +160,9 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
           <button
             onClick={() => handleNavClick('destacados')}
-            className="block w-full text-left py-3 px-2 rounded text-[#B8B8B8] hover:text-[#FAF7F0] transition-colors"
+            className="block w-full text-left py-3 px-2 rounded text-[#B8B8B8] hover:text-[#D4AF37] transition-colors"
           >
-            Destacados
+            Destacados del Mes
           </button>
         </div>
       </div>

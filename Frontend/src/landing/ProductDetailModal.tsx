@@ -18,7 +18,7 @@
 import React, { useEffect, useState } from 'react';
 import { X, MessageCircle, Truck, ShieldCheck } from 'lucide-react';
 import { Perfume, PerfumeSize } from '../types';
-import { whatsappPerfumePriceUrl } from '../config';
+import { whatsappPerfumeBuyUrl } from '../config';
 
 interface ProductDetailModalProps {
   perfume: Perfume | null;
@@ -186,16 +186,21 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   </div>
 
                   <a
-                    href={whatsappPerfumePriceUrl(perfume)}
+                    href={whatsappPerfumeBuyUrl(perfume, currentSize, quantity)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
-                    className="flex-1 py-3.5 px-6 rounded font-sans text-xs uppercase tracking-[0.2em] font-semibold transition-all duration-300 flex items-center justify-center gap-2 bg-[#D4AF37] hover:bg-[#FFD76A] text-[#050505] shadow-[0_4px_16px_rgba(212,175,55,0.3)] cursor-pointer"
+                    aria-label={`Comprar ${quantity} unidad(es) de ${perfume.house} ${perfume.name} (${currentSize.ml} ml) por WhatsApp`}
+                    className="flex-1 py-3.5 px-6 rounded font-sans text-xs uppercase tracking-[0.2em] font-bold transition-all duration-300 flex items-center justify-center gap-2 bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] shadow-[0_4px_20px_rgba(212,175,55,0.4)] hover:shadow-[0_4px_25px_rgba(255,215,106,0.6)] cursor-pointer"
                   >
-                    <MessageCircle className="w-4 h-4" />
-                    <span>Consultar precio</span>
+                    <MessageCircle className="w-4 h-4 text-[#050505] shrink-0" />
+                    <span>Comprar por WhatsApp</span>
                   </a>
                 </div>
+                {quantity > 1 && (
+                  <div className="text-right text-xs text-[#B8B8B8] font-sans">
+                    Subtotal ({quantity} uds): <span className="text-[#D4AF37] font-bold font-mono">RD$ {(currentSize.priceDOP * quantity).toLocaleString()}</span>
+                  </div>
+                )}
               </div>
 
               {/* Free Shipping & Payments Banner (Reference 2) */}

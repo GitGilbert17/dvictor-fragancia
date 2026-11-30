@@ -16,9 +16,9 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { Search, SlidersHorizontal, MessageCircle, Eye, RotateCcw } from 'lucide-react';
+import { Search, SlidersHorizontal, MessageCircle, Eye, RotateCcw, Sparkles } from 'lucide-react';
 import { Perfume, PerfumeSize, FilterState, Gender, OlfactoryFamily } from '../types';
-import { whatsappPerfumePriceUrl } from '../config';
+import { whatsappPerfumeBuyUrl } from '../config';
 import { Reveal } from '../components/Reveal';
 
 interface CatalogProps {
@@ -47,6 +47,7 @@ export const Catalog: React.FC<CatalogProps> = ({
   });
 
   const [showFiltersMobile, setShowFiltersMobile] = useState(false);
+  const [selectedSizes, setSelectedSizes] = useState<Record<string, number>>({});
 
   const families: OlfactoryFamily[] = [
     'Amaderada',
@@ -171,20 +172,30 @@ export const Catalog: React.FC<CatalogProps> = ({
           </div>
 
           {/* Quick Segmented Gender Control */}
-          <div className="flex items-center gap-1 bg-[#050505] p-1 rounded-md border border-[#262626] w-full sm:w-auto overflow-x-auto no-scrollbar">
-            {(['Todos', 'Hombre', 'Mujer', 'Unisex'] as const).map((genderOption) => (
-              <button
-                key={genderOption}
-                onClick={() => setFilters({ ...filters, gender: genderOption })}
-                className={`flex-1 sm:flex-initial text-center px-2.5 sm:px-3 py-1.5 text-xs font-sans font-medium rounded transition-colors whitespace-nowrap cursor-pointer ${
-                  filters.gender === genderOption
-                    ? 'bg-[#D4AF37] text-[#050505] font-semibold shadow-sm'
-                    : 'text-[#B8B8B8] hover:text-[#FAF7F0]'
-                }`}
-              >
-                {genderOption}
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5 bg-[#050505] p-1.5 rounded-lg border border-[#2a2a2a] w-full sm:w-auto overflow-x-auto no-scrollbar shadow-inner">
+            {[
+              { id: 'Todos', label: 'Todos' },
+              { id: 'Hombre', label: 'Hombre' },
+              { id: 'Mujer', label: 'Mujer' },
+              { id: 'Unisex', label: 'Unisex' },
+            ].map(({ id, label }) => {
+              const isActive = filters.gender === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setFilters({ ...filters, gender: id as FilterState['gender'] })}
+                  className={`flex-1 sm:flex-initial text-center px-3.5 py-1.5 text-xs font-sans rounded-md transition-all whitespace-nowrap cursor-pointer ${
+                    isActive
+                      ? 'bg-gradient-to-r from-[#D4AF37] to-[#FFD76A] text-[#050505] font-bold shadow-md'
+                      : 'text-[#B8B8B8] hover:text-[#FAF7F0] hover:bg-[#151515]'
+                  }`}
+                  aria-pressed={isActive}
+                >
+                  {label}
+                </button>
+              );
+            })}
           </div>
 
           {/* Sort & Mobile Filter Toggle */}
@@ -335,17 +346,36 @@ export const Catalog: React.FC<CatalogProps> = ({
               </div>
             )}
 
+            {/* Results Counter Bar */}
+            <div className="flex items-center justify-between text-xs text-[#888] font-sans mb-5 pb-2.5 border-b border-[#222]">
+              <div className="flex items-center gap-2">
+                <span className="text-[#FAF7F0] font-bold text-sm tabular-nums">{filteredPerfumes.length}</span>
+                <span>fragancias disponibles</span>
+                {filters.gender !== 'Todos' && (
+                  <span className="px-2 py-0.5 rounded bg-[#D4AF37]/15 text-[#D4AF37] border border-[#D4AF37]/30 text-[10px] font-bold uppercase tracking-wider">
+                    {filters.gender}
+                  </span>
+                )}
+              </div>
+              {filters.search && (
+                <div className="text-[11px] text-[#B8B8B8] truncate max-w-[200px] sm:max-w-xs">
+                  Búsqueda: <span className="text-[#D4AF37]">"{filters.search}"</span>
+                </div>
+              )}
+            </div>
+
             {filteredPerfumes.length === 0 ? (
-              <div className="bg-[#111111] border border-[#262626] rounded-lg p-12 text-center">
+              <div className="bg-[#111111] border border-[#262626] rounded-xl p-12 text-center">
                 <p className="font-serif text-xl text-[#FAF7F0] mb-2">
                   No se encontraron fragancias con los filtros seleccionados
                 </p>
                 <p className="text-xs text-[#B8B8B8] mb-6 max-w-md mx-auto">
-                  Prueba a ajustar el rango de precios o restablecer la búsqueda para explorar toda nuestra cava de perfumes.
+                  Prueba a cambiar el género, ajustar el rango de precios o restablecer la búsqueda para explorar toda nuestra cava de perfumes.
                 </p>
                 <button
+                  type="button"
                   onClick={handleResetFilters}
-                  className="px-6 py-2.5 bg-[#D4AF37] text-[#050505] rounded-md font-sans text-xs font-semibold uppercase tracking-wider hover:bg-[#FFD76A] transition-colors"
+                  className="px-6 py-2.5 bg-gradient-to-r from-[#D4AF37] to-[#FFD76A] text-[#050505] rounded-md font-sans text-xs font-bold uppercase tracking-wider hover:brightness-110 transition-all cursor-pointer shadow-md"
                 >
                   Restablecer Filtros
                 </button>
@@ -353,108 +383,126 @@ export const Catalog: React.FC<CatalogProps> = ({
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
                 {filteredPerfumes.map((perfume, index) => {
-                  const defaultSize = perfume.sizes.find(sizeHasStock) || perfume.sizes[0];
+                  const selectedIdx = selectedSizes[perfume.id] ?? 0;
+                  const currentSize = perfume.sizes[selectedIdx] || perfume.sizes[0];
+                  const buyUrl = whatsappPerfumeBuyUrl(perfume, currentSize, 1);
 
                   return (
                     <Reveal key={perfume.id} delay={(index % 3) * 0.08} className="h-full">
                       <article
                         onClick={() => onSelectPerfume(perfume)}
-                        className="group h-full bg-[#111111] border border-[#262626] hover:border-[#D4AF37]/50 rounded-lg overflow-hidden transition-all duration-300 flex flex-col justify-between cursor-pointer hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(0,0,0,0.6)]"
+                        className="group h-full bg-[#111111] border border-[#262626] hover:border-[#D4AF37]/60 rounded-xl overflow-hidden transition-all duration-300 flex flex-col justify-between cursor-pointer hover:-translate-y-1.5 hover:shadow-[0_12px_35px_rgba(0,0,0,0.7)]"
                       >
-                      {/* Card Image Area (65-75% visual weight) */}
-                      <div className="relative aspect-[4/3] bg-[#0c0c0c] overflow-hidden">
-                        <img
-                          src={perfume.image}
-                          alt={`${perfume.name} - ${perfume.house}`}
-                          className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
-                          referrerPolicy="no-referrer"
-                          loading="lazy"
-                          decoding="async"
-                        />
+                        {/* Card Image Area (65-75% visual weight) */}
+                        <div className="relative aspect-[4/3] bg-[#0c0c0c] overflow-hidden">
+                          <img
+                            src={perfume.image}
+                            alt={`${perfume.name} - ${perfume.house}`}
+                            className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                            referrerPolicy="no-referrer"
+                            loading="lazy"
+                            decoding="async"
+                          />
 
-                        {/* Badges */}
-                        <div className="absolute top-3 left-3 flex flex-col gap-1 items-start">
-                          {perfume.isBestseller && (
-                            <span className="text-[9px] tracking-[0.16em] uppercase font-sans font-semibold px-2 py-0.5 bg-[#D4AF37] text-[#050505] rounded-xs shadow-sm">
-                              Bestseller
-                            </span>
-                          )}
-                          {perfume.isNew && (
-                            <span className="text-[9px] tracking-[0.16em] uppercase font-sans font-semibold px-2 py-0.5 bg-[#050505]/90 text-[#FFD76A] border border-[#D4AF37]/40 rounded-xs">
-                              Lanzamiento
-                            </span>
-                          )}
-                        </div>
-
-                        {/* Quick View Hover Strip */}
-                        <div className="absolute inset-x-0 bottom-0 py-2 bg-gradient-to-t from-[#050505] via-[#050505]/80 to-transparent flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                          <span className="text-[11px] text-[#FAF7F0] font-medium flex items-center gap-1">
-                            <Eye className="w-3.5 h-3.5 text-[#D4AF37]" />
-                            <span>Ver detalles y notas</span>
-                          </span>
-                        </div>
-                      </div>
-
-                      {/* Content Area */}
-                      <div className="p-4 flex flex-col flex-1 justify-between">
-                        <div>
-                          {/* House & Concentration */}
-                          <div className="flex items-center justify-between text-[11px] text-[#B8B8B8] mb-1">
-                            <span className="uppercase tracking-wider font-sans font-medium text-[#D4AF37]">
-                              {perfume.house}
-                            </span>
-                            <span className="font-sans text-[10px]">{perfume.concentration}</span>
-                          </div>
-
-                          {/* Perfume Name */}
-                          <h3 className="font-serif text-lg font-semibold text-[#FAF7F0] group-hover:text-[#F5E6B3] transition-colors leading-snug line-clamp-1 mb-1">
-                            {perfume.name}
-                          </h3>
-
-                          {/* Olfactory Family & Gender (Zero-pill clean metadata with dot separator) */}
-                          <div className="text-[11px] text-[#B8B8B8] flex items-center gap-1.5 mb-2">
-                            <span>{perfume.family}</span>
-                            <span>·</span>
-                            <span>{perfume.gender}</span>
-                          </div>
-
-                          {/* Presentaciones (ml) disponibles */}
-                          <div className="flex flex-wrap gap-1 mb-3">
-                            {perfume.sizes.map((s) => (
-                              <span
-                                key={s.ml}
-                                className="text-[10px] px-1.5 py-0.5 rounded border border-[#262626] text-[#B8B8B8]"
-                              >
-                                {s.ml} ml
+                          {/* Badges */}
+                          <div className="absolute top-3 left-3 flex flex-col gap-1 items-start z-10">
+                            {perfume.isBestseller && (
+                              <span className="text-[9px] tracking-[0.16em] uppercase font-sans font-bold px-2 py-0.5 bg-[#D4AF37] text-[#050505] rounded shadow-md">
+                                Destacado del Mes
                               </span>
-                            ))}
+                            )}
+                            {perfume.isNew && (
+                              <span className="text-[9px] tracking-[0.16em] uppercase font-sans font-semibold px-2 py-0.5 bg-[#050505]/90 text-[#FFD76A] border border-[#D4AF37]/40 rounded">
+                                Lanzamiento
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Gender Pill top right */}
+                          <span className="absolute top-3 right-3 z-10 text-[9px] uppercase font-sans font-semibold tracking-wider px-2 py-0.5 bg-[#050505]/85 text-[#B8B8B8] border border-[#333] rounded">
+                            {perfume.gender}
+                          </span>
+
+                          {/* Quick View Hover Strip */}
+                          <div className="absolute inset-x-0 bottom-0 py-2.5 bg-gradient-to-t from-[#050505] via-[#050505]/85 to-transparent flex items-center justify-center gap-1.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                            <Eye className="w-3.5 h-3.5 text-[#D4AF37]" />
+                            <span className="text-[11px] text-[#FAF7F0] font-medium">Ver detalles y pirámide olfativa</span>
                           </div>
                         </div>
 
-                        {/* Price & Action Button */}
-                        <div className="pt-3 border-t border-[#1f1f1f] flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex flex-col shrink-0">
-                            <span className="text-[9px] uppercase tracking-wider text-[#B8B8B8] font-sans">
-                              Desde
-                            </span>
-                            <span className="font-sans font-bold text-sm sm:text-base text-[#FAF7F0] tabular-nums">
-                              RD$ {defaultSize.priceDOP.toLocaleString()}
-                            </span>
+                        {/* Content Area */}
+                        <div className="p-4 flex flex-col flex-1 justify-between">
+                          <div>
+                            {/* House & Concentration */}
+                            <div className="flex items-center justify-between text-[11px] text-[#B8B8B8] mb-1">
+                              <span className="uppercase tracking-wider font-sans font-bold text-[#D4AF37]">
+                                {perfume.house}
+                              </span>
+                              <span className="font-sans text-[10px] text-[#888]">{perfume.concentration}</span>
+                            </div>
+
+                            {/* Perfume Name */}
+                            <h3 className="font-serif text-lg font-semibold text-[#FAF7F0] group-hover:text-[#F5E6B3] transition-colors leading-snug line-clamp-1 mb-1">
+                              {perfume.name}
+                            </h3>
+
+                            {/* Olfactory Family */}
+                            <div className="text-[11px] text-[#888] flex items-center gap-1.5 mb-2.5">
+                              <span>{perfume.family}</span>
+                            </div>
+
+                            {/* Apartado interactivo de selección de presentación (ml) */}
+                            <div className="mb-3.5">
+                              <span className="text-[10px] uppercase tracking-wider text-[#888] font-sans block mb-1.5">
+                                Seleccionar presentación:
+                              </span>
+                              <div className="flex flex-wrap gap-1.5" onClick={(e) => e.stopPropagation()}>
+                                {perfume.sizes.map((s, idx) => {
+                                  const isSelected = selectedIdx === idx;
+                                  return (
+                                    <button
+                                      key={s.ml}
+                                      type="button"
+                                      onClick={() => setSelectedSizes((prev) => ({ ...prev, [perfume.id]: idx }))}
+                                      className={`text-[11px] px-2.5 py-1 rounded font-sans transition-all cursor-pointer ${
+                                        isSelected
+                                          ? 'bg-[#D4AF37] text-[#050505] font-bold shadow-sm ring-1 ring-[#FFD76A]'
+                                          : 'bg-[#181818] border border-[#2e2e2e] text-[#B8B8B8] hover:border-[#D4AF37]/50 hover:text-[#FAF7F0]'
+                                      }`}
+                                      title={`Seleccionar ${s.ml} ml - RD$ ${s.priceDOP.toLocaleString()}`}
+                                    >
+                                      {s.ml} ml
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
                           </div>
 
-                          <a
-                            href={whatsappPerfumePriceUrl(perfume)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            onClick={(e) => e.stopPropagation()}
-                            className="btn-impact px-2.5 sm:px-3 py-2 rounded-md font-sans text-[11px] sm:text-xs font-semibold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] focus-visible:ring-offset-2 focus-visible:ring-offset-[#111111]"
-                            aria-label={`Consultar precio y disponibilidad de ${perfume.house} ${perfume.name} por WhatsApp`}
-                          >
-                            <MessageCircle className="w-3.5 h-3.5" />
-                            <span>Consultar precio</span>
-                          </a>
+                          {/* Price & Direct WhatsApp Purchase Button */}
+                          <div className="pt-3 border-t border-[#1f1f1f] flex items-center justify-between gap-2">
+                            <div className="flex flex-col shrink-0">
+                              <span className="text-[9px] uppercase tracking-wider text-[#888] font-sans">
+                                {currentSize.ml} ml
+                              </span>
+                              <span className="font-sans font-bold text-sm sm:text-base text-[#FAF7F0] tabular-nums">
+                                RD$ {currentSize.priceDOP.toLocaleString()}
+                              </span>
+                            </div>
+
+                            <a
+                              href={buyUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              onClick={(e) => e.stopPropagation()}
+                              className="btn-impact px-3.5 sm:px-4 py-2 rounded-md font-sans text-xs font-bold tracking-wider uppercase transition-all duration-200 flex items-center gap-1.5 cursor-pointer whitespace-nowrap bg-gradient-to-r from-[#D4AF37] to-[#B38F24] hover:from-[#FFD76A] hover:to-[#D4AF37] text-[#050505] shadow-[0_2px_12px_rgba(212,175,55,0.3)] hover:shadow-[0_4px_16px_rgba(255,215,106,0.5)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37]"
+                              aria-label={`Comprar ${perfume.name} ${currentSize.ml}ml por WhatsApp`}
+                            >
+                              <MessageCircle className="w-3.5 h-3.5 text-[#050505] shrink-0" />
+                              <span>Comprar</span>
+                            </a>
+                          </div>
                         </div>
-                      </div>
                       </article>
                     </Reveal>
                   );

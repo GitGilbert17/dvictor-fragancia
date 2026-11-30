@@ -19,6 +19,10 @@ import { Perfume } from '../types';
 interface HeroProps {
   /** Perfumes DESTACADOS del catálogo (los que administra el Panel Admin). */
   featuredPerfumes?: Perfume[];
+  /** Acción para navegar a la pestaña del catálogo completo. */
+  onShopClick?: () => void;
+  /** Acción para hacer scroll a los perfumes destacados del mes. */
+  onExploreFeatured?: () => void;
 }
 
 // Cada cuánto avanza solo el slider (en milisegundos)
@@ -28,7 +32,11 @@ const HERO_SLIDE_INTERVAL_MS = 7000;
 const MAX_HERO_SLIDES = 6;
 const WILDCARD_BACKGROUND = `/assets/Img/${encodeURI('Game of Spades Wildcard.jpeg')}`;
 
-export const Hero: React.FC<HeroProps> = ({ featuredPerfumes }) => {
+export const Hero: React.FC<HeroProps> = ({
+  featuredPerfumes,
+  onShopClick,
+  onExploreFeatured,
+}) => {
   const slides = useMemo(() => {
     const visible = (featuredPerfumes || [])
       .filter((p) => p.hasImage && p.image)
@@ -195,9 +203,31 @@ export const Hero: React.FC<HeroProps> = ({ featuredPerfumes }) => {
 
             <div className="hero-line-3 h-px w-14 sm:w-20 bg-[#D4AF37]/80 mb-4 sm:mb-5" />
 
-            <p className="hero-line-3 font-sans text-[11px] sm:text-xs text-[#B8B8B8] tracking-wide leading-relaxed max-w-md mb-1">
-              Fragancia disponible bajo pedido — consulta precio y disponibilidad por WhatsApp.
+            <p className="hero-line-3 font-sans text-[11px] sm:text-xs text-[#B8B8B8] tracking-wide leading-relaxed max-w-md mb-5">
+              Fragancia de alta gama disponible con entrega inmediata o bajo pedido en República Dominicana.
             </p>
+
+            {/* Botones de acción principales */}
+            <div className="hero-btns flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 w-full sm:w-auto pt-1">
+              <button
+                type="button"
+                onClick={onExploreFeatured}
+                className="btn-impact w-full sm:w-auto text-center px-6 sm:px-8 py-3.5 bg-gradient-to-r from-[#D4AF37] via-[#FFD76A] to-[#D4AF37] hover:brightness-110 text-[#050505] font-sans text-xs uppercase tracking-[0.2em] font-bold rounded transition-all duration-300 cursor-pointer shadow-[0_0_25px_rgba(212,175,55,0.4)] hover:shadow-[0_0_35px_rgba(255,215,106,0.6)] hover:-translate-y-0.5 flex items-center justify-center gap-2"
+                aria-label="Ir a los perfumes destacados del mes"
+              >
+                <Sparkles className="w-4 h-4 text-[#050505] shrink-0" />
+                <span>Destacados del Mes</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={onShopClick}
+                className="btn-impact w-full sm:w-auto text-center px-6 sm:px-8 py-3.5 bg-[#050505]/75 hover:bg-[#FAF7F0] hover:text-[#050505] text-[#FAF7F0] border border-[#FAF7F0]/60 hover:border-[#FAF7F0] font-sans text-xs uppercase tracking-[0.2em] font-semibold rounded transition-all duration-300 cursor-pointer backdrop-blur-sm hover:-translate-y-0.5"
+                aria-label="Explorar todo el catálogo de fragancias"
+              >
+                Ver Catálogo
+              </button>
+            </div>
           </div>
         </div>
 
