@@ -26,44 +26,82 @@ interface HeroProps {
 }
 
 // Cada cuánto avanza solo el slider (en milisegundos)
-const HERO_SLIDE_INTERVAL_MS = 7000;
+const HERO_SLIDE_INTERVAL_MS = 8000;
 
 // Máximo de imágenes que se muestran en el slider del Hero.
 const MAX_HERO_SLIDES = 6;
-const WILDCARD_BACKGROUND = `/assets/Img/${encodeURI('Game of Spades Wildcard.jpeg')}`;
+
+interface HeroSlide {
+  src: string;
+  alt: string;
+  eyebrow: string;
+  name: string;
+  notes: string;
+}
+
+const DEFAULT_HERO_SLIDES: HeroSlide[] = [
+  {
+    src: `/assets/Img/${encodeURI('Game of Spades Wildcard.jpg')}`,
+    alt: 'Game of Spades Wildcard — Jo Milano',
+    eyebrow: "D' VICTOR PRIVATE RESERVE · JO MILANO",
+    name: 'WILDCARD',
+    notes: 'Azafrán Persa. Oud de Assam. Ámbar Fundido.',
+  },
+  {
+    src: `/assets/Img/${encodeURI('Asad Bourbon.jpg')}`,
+    alt: 'Asad Bourbon — Lattafa Perfumes',
+    eyebrow: "D' VICTOR PRIVATE RESERVE · LATTAFA",
+    name: 'ASAD BOURBON',
+    notes: 'Pimienta Rosa. Cacao y Davana. Vainilla Bourbon.',
+  },
+  {
+    src: `/assets/Img/${encodeURI('Vulcan Sable.jpg')}`,
+    alt: 'Vulcan Sable — French Avenue',
+    eyebrow: "D' VICTOR PRIVATE RESERVE · FRENCH AVENUE",
+    name: 'VULCAN SABLE',
+    notes: 'Whisky y Cilantro. Haba Tonka y Cachemira. Ámbar y Benjuí.',
+  },
+];
 
 export const Hero: React.FC<HeroProps> = ({
   featuredPerfumes,
   onShopClick,
   onExploreFeatured,
 }) => {
-  const slides = useMemo(() => {
+  const slides = useMemo<HeroSlide[]>(() => {
     const visible = (featuredPerfumes || [])
       .filter((p) => p.hasImage && p.image)
       .slice(0, MAX_HERO_SLIDES);
 
-    const wildcardIndex = Math.max(
-      visible.findIndex((p) => p.name.toLowerCase().includes('aeterna')),
-      0,
-    );
+    if (visible.length === 0) {
+      return DEFAULT_HERO_SLIDES;
+    }
 
-    return visible.map((p, index) => {
-      const notes = [p.topNotes[0], p.heartNotes[0], p.baseNotes[0]]
-        .filter((note): note is string => Boolean(note))
-        .join(' · ');
-      const usesWildcard = index === wildcardIndex;
+    const mapped = visible.map((p) => {
+      const notes =
+        [p.topNotes[0], p.heartNotes[0], p.baseNotes[0]]
+          .filter((note): note is string => Boolean(note))
+          .join('. ') || p.family;
 
       return {
-        src: usesWildcard ? WILDCARD_BACKGROUND : p.image,
-        alt: usesWildcard
-          ? `${p.house} ${p.name} sobre fondo Game of Spades Wildcard`
-          : `${p.house} ${p.name}`,
-        name: p.name,
-        house: p.house,
-        notes,
-        usesWildcard,
+        src: p.image,
+        alt: `${p.house} ${p.name}`,
+        eyebrow: `D' VICTOR PRIVATE RESERVE · ${p.house.toUpperCase()}`,
+        name: p.name.toUpperCase(),
+        notes: notes.endsWith('.') ? notes : `${notes}.`,
       };
     });
+
+    if (mapped.length < 3) {
+      for (const fallback of DEFAULT_HERO_SLIDES) {
+        if (mapped.length >= 3) break;
+        if (!mapped.some((m) => m.name.toLowerCase() === fallback.name.toLowerCase())) {
+          mapped.push(fallback);
+        }
+      }
+    }
+
+    return mapped;
   }, [featuredPerfumes]);
 
   const hasSlides = slides.length > 0;
@@ -75,7 +113,7 @@ export const Hero: React.FC<HeroProps> = ({
   const loopCloneIndex = slides.length;
   const renderedSlides = hasSlides ? [...slides, slides[0]] : [];
   const activeIndex = hasSlides ? position % slides.length : 0;
-  const wildcardIsActive = hasSlides && slides[activeIndex]?.usesWildcard === true;
+  const activeSlide = slides[activeIndex] || DEFAULT_HERO_SLIDES[0];
 
   // Al cambiar la cantidad de slides (p. ej. cuando cargan los destacados),
   // reiniciamos el carrusel para evitar posiciones fuera de rango.
@@ -130,25 +168,9 @@ export const Hero: React.FC<HeroProps> = ({
 
   return (
     <section className="relative overflow-hidden bg-[#050505]">
-      <div className="relative w-full min-h-[420px] h-[72dvh] max-h-[680px] sm:min-h-[540px] sm:h-[78dvh] sm:max-h-[720px] lg:h-[82dvh] lg:max-h-[760px] bg-[#080808] flex items-center">
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 p-6 transition-transform duration-[9000ms] ease-out sm:p-10 lg:p-14 ${
-            wildcardIsActive ? 'scale-[1.02]' : 'scale-100'
-          }`}
-        >
-          <img
-            src={WILDCARD_BACKGROUND}
-            alt=""
-            className="hero-image-anim h-full w-full object-contain object-center"
-            referrerPolicy="no-referrer"
-            loading="eager"
-            draggable={false}
-          />
-        </div>
-
-        {/* Slider de imágenes de fondo: solo si hay destacados con imagen.
-            Cada imagen entra fluidamente desde la derecha. */}
+      <div className="relative w-full min-h-[420px] h-[72dvh] max-h-[680px] sm:min-h-[540px] sm:h-[78dvh] sm:max-h-[720px] lg:h-[82dvh] lg:max-h-[760px] bg-[#050505] flex items-center">
+        {/* Slider de imágenes de fondo: carrusel lento con zoom cinematográfico
+            y perfumes alineados hacia la derecha. */}
         {hasSlides && (
           <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
             <div
@@ -159,20 +181,18 @@ export const Hero: React.FC<HeroProps> = ({
               {renderedSlides.map((slide, index) => (
                 <div
                   key={`${slide.src}-${index}`}
-                  className="hero-slide relative h-full w-full shrink-0"
+                  className="hero-slide relative h-full w-full shrink-0 p-4 sm:p-8 lg:p-12"
                 >
-                  {!slide.usesWildcard && (
-                    <img
-                      src={slide.src}
-                      alt={slide.alt}
-                      className={`hero-slide-image absolute inset-0 w-full h-full object-cover object-center ${
-                        index % slides.length === activeIndex ? 'is-active' : ''
-                      }`}
-                      referrerPolicy="no-referrer"
-                      loading="eager"
-                      draggable={false}
-                    />
-                  )}
+                  <img
+                    src={slide.src}
+                    alt={slide.alt}
+                    className={`hero-slide-image h-full w-full object-contain object-[78%_center] sm:object-[76%_center] lg:object-[78%_center] ${
+                      index % slides.length === activeIndex ? 'is-active' : ''
+                    }`}
+                    referrerPolicy="no-referrer"
+                    loading="eager"
+                    draggable={false}
+                  />
                 </div>
               ))}
             </div>
@@ -180,7 +200,7 @@ export const Hero: React.FC<HeroProps> = ({
         )}
 
         {/* Scrim con animación de entrada */}
-        <div className="hero-scrim-anim pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505]/95 via-[#050505]/70 to-[#050505]/25 sm:via-[#050505]/55 sm:to-[#050505]/10 lg:via-[#050505]/40 lg:to-transparent" />
+        <div className="hero-scrim-anim pointer-events-none absolute inset-0 bg-gradient-to-r from-[#050505]/95 via-[#050505]/65 to-[#050505]/20 sm:via-[#050505]/50 sm:to-transparent" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#050505]/85 via-transparent to-[#050505]/25" />
 
         {/* Contenido del Hero con animaciones en cascada (stagger) */}
@@ -188,17 +208,17 @@ export const Hero: React.FC<HeroProps> = ({
           <div key={activeIndex} className="max-w-2xl text-left drop-shadow-lg">
             {/* Pretítulo */}
             <span className="hero-line-1 text-[10px] sm:text-xs uppercase tracking-[0.3em] font-sans font-semibold text-[#D4AF37] block mb-3 sm:mb-4">
-              D' VICTOR PRIVATE RESERVE
+              {activeSlide.eyebrow}
             </span>
 
             {/* Título principal */}
             <h1 className="hero-line-2 font-serif text-[clamp(2.25rem,8vw,4.5rem)] font-normal text-[#FAF7F0] tracking-tight leading-[1.05] mb-3 break-words">
-              WILDCARD
+              {activeSlide.name}
             </h1>
 
             {/* Notas olfativas */}
             <p className="hero-line-3 font-sans text-sm sm:text-base text-[#F5E6B3] tracking-wider mb-4 sm:mb-5 font-light leading-relaxed max-w-lg line-clamp-3">
-              Azafrán Persa. Oud de Assam. Ámbar Fundido.
+              {activeSlide.notes}
             </p>
 
             <div className="hero-line-3 h-px w-14 sm:w-20 bg-[#D4AF37]/80 mb-4 sm:mb-5" />

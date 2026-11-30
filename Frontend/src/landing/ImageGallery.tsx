@@ -2,23 +2,23 @@ import React from 'react';
 import { Reveal } from '../components/Reveal';
 
 const IMAGE_FILES = [
-  'Asad Bourbon.jpeg',
-  'Carolina Herrera 212 VIP Black NYC.jpeg',
-  'French Avenue Atlantis Extrait.jpeg',
-  'French Avenue Irida Extrait.jpeg',
-  'Game of Spades Rouge.jpeg',
-  'Game of Spades Royale.jpeg',
-  'Game of Spades Ruby.jpeg',
-  'Game of Spades Wildcard.jpeg',
-  'Hawas Atlantis.jpeg',
-  'Lataffa Pride Art of Nature.jpeg',
-  'Marshmellow Blush.jpeg',
-  'Odyssey Aqua.jpeg',
-  'Odyssey MandarinSky.jpeg',
-  'Paris Corner Khair Felicity.jpeg',
-  'Stallion 53.jpeg',
-  'Vulcan Baie.jpeg',
-  'Vulcan Sable.jpeg',
+  'Asad Bourbon.jpg',
+  'Carolina Herrera 212 VIP Black NYC.jpg',
+  'French Avenue Atlantis Extrait.jpg',
+  'French Avenue Irida Extrait.jpg',
+  'Game of Spades Rouge.jpg',
+  'Game of Spades Royale.jpg',
+  'Game of Spades Ruby.jpg',
+  'Game of Spades Wildcard.jpg',
+  'Hawas Atlantis.jpg',
+  'Lataffa Pride Art of Nature.jpg',
+  'Marshmellow Blush.jpg',
+  'Odyssey Aqua.jpg',
+  'Odyssey MandarinSky.jpg',
+  'Paris Corner Khair Felicity.jpg',
+  'Stallion 53.jpg',
+  'Vulcan Baie.jpg',
+  'Vulcan Sable.jpg',
 ];
 
 const imageUrl = (file: string) => `/assets/Img/${encodeURI(file)}`;
@@ -39,7 +39,7 @@ export const ImageGallery: React.FC = () => (
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
         {IMAGE_FILES.map((file, index) => {
-          const name = file.replace(/\.jpeg$/i, '');
+          const name = file.replace(/\.(jpe?g|png|webp)$/i, '');
           return (
             <Reveal key={file} delay={(index % 4) * 0.06} className="h-full">
               <figure className="group h-full overflow-hidden rounded-lg border border-[#262626] bg-[#0c0c0c] transition-colors duration-300 hover:border-[#D4AF37]/50">
