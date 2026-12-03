@@ -330,7 +330,10 @@ export default function App() {
               </div>
             )}
 
-            <ImageGallery />
+            <ImageGallery
+              perfumes={catalogPerfumes}
+              onAddToCart={handleAddToCart}
+            />
 
           </div>
         )}
