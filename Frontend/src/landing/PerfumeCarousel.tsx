@@ -402,7 +402,7 @@ export const PerfumeCarousel: React.FC<PerfumeCarouselProps> = ({
                 ) : (
                   <>
                     <ShoppingBag className="w-3 h-3" />
-                    <span>Agregar a Bolsa</span>
+                    <span>Añadir a la bolsa</span>
                   </>
                 )}
               </button>

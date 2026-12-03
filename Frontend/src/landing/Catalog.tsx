@@ -522,7 +522,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                               ) : (
                                 <>
                                   <ShoppingBag className="w-3.5 h-3.5 text-[#050505] shrink-0" />
-                                  <span>Agregar a Bolsa</span>
+                                  <span>Añadir a la bolsa</span>
                                 </>
                               )}
                             </button>

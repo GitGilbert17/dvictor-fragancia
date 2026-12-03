@@ -134,18 +134,32 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
 
   // WhatsApp Direct Link
   const getWhatsAppCartUrl = () => {
+    if (items.length === 1) {
+      const item = items[0];
+      const message =
+        `¡Hola, D’ Victor Fragancias! 👋\n` +
+        `Quisiera preguntar por el siguiente perfume de mi bolsa:\n\n` +
+        `✨ *${item.perfume.name}* (${item.perfume.house})\n` +
+        `📏 Presentación: ${item.sizeMl} ml\n` +
+        `🔢 Cantidad: ${item.quantity}\n` +
+        `💵 Precio: RD$ ${(item.priceDOP * item.quantity).toLocaleString()}\n` +
+        `🔖 Orden: ${orderCode}\n\n` +
+        `¿Me confirman si tienen disponibilidad y cómo coordinar el envío? ¡Gracias!`;
+
+      return whatsappUrl(message);
+    }
+
     const itemsText = items
       .map(
         (item) =>
-          `*${item.quantity}× ${item.perfume.name}*\n` +
+          `✨ *${item.quantity}× ${item.perfume.name}* (${item.perfume.house})\n` +
           `     ${item.sizeMl} ml — RD$ ${(item.priceDOP * item.quantity).toLocaleString()}`
       )
       .join('\n\n');
 
     const message =
-      `*NUEVO PEDIDO — D’ Victor Fragancias*\n` +
-      `Orden: ${orderCode}\n\n` +
-      `¡Hola! Quisiera ordenar los siguientes perfumes:\n\n` +
+      `¡Hola, D’ Victor Fragancias! 👋\n` +
+      `Quisiera preguntar por los siguientes perfumes de mi bolsa (Orden ${orderCode}):\n\n` +
       `${itemsText}\n\n` +
       `——————————————\n` +
       `*Total: RD$ ${finalTotal.toLocaleString()}*\n` +
