@@ -142,9 +142,8 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         `✨ *${item.perfume.name}* (${item.perfume.house})\n` +
         `📏 Presentación: ${item.sizeMl} ml\n` +
         `🔢 Cantidad: ${item.quantity}\n` +
-        `💵 Precio: RD$ ${(item.priceDOP * item.quantity).toLocaleString()}\n` +
         `🔖 Orden: ${orderCode}\n\n` +
-        `¿Me confirman si tienen disponibilidad y cómo coordinar el envío? ¡Gracias!`;
+        `¿Me confirman precio, disponibilidad y cómo coordinar el envío? ¡Gracias!`;
 
       return whatsappUrl(message);
     }
@@ -152,19 +151,15 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
     const itemsText = items
       .map(
         (item) =>
-          `✨ *${item.quantity}× ${item.perfume.name}* (${item.perfume.house})\n` +
-          `     ${item.sizeMl} ml — RD$ ${(item.priceDOP * item.quantity).toLocaleString()}`
+          `✨ *${item.quantity}× ${item.perfume.name}* (${item.perfume.house}) — ${item.sizeMl} ml`
       )
-      .join('\n\n');
+      .join('\n');
 
     const message =
       `¡Hola, D’ Victor Fragancias! 👋\n` +
       `Quisiera preguntar por los siguientes perfumes de mi bolsa (Orden ${orderCode}):\n\n` +
       `${itemsText}\n\n` +
-      `——————————————\n` +
-      `*Total: RD$ ${finalTotal.toLocaleString()}*\n` +
-      `——————————————\n\n` +
-      `¿Me confirman disponibilidad para coordinar el envío? ¡Gracias!`;
+      `¿Me confirman precios, disponibilidad y cómo coordinar el envío? ¡Gracias!`;
 
     return whatsappUrl(message);
   };
