@@ -242,9 +242,11 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
                     <div className="text-[11px] text-[#B8B8B8]">
                       {item.sizeMl} ml · {item.perfume.concentration}
                     </div>
-                    <div className="text-xs font-bold font-sans text-[#FAF7F0] mt-1 tabular-nums">
-                      RD$ {(item.priceDOP * item.quantity).toLocaleString()}
-                    </div>
+                    {item.priceDOP > 0 && (
+                      <div className="text-xs font-bold font-sans text-[#FAF7F0] mt-1 tabular-nums">
+                        RD$ {(item.priceDOP * item.quantity).toLocaleString()}
+                      </div>
+                    )}
                   </div>
 
                   {/* Quantity Stepper */}
@@ -484,15 +486,6 @@ export const CartDrawer: React.FC<CartDrawerProps> = ({
         {/* Footer Summary & Action */}
         {items.length > 0 && (
           <div className="p-5 border-t border-[#262626] bg-[#080808] space-y-3">
-            <div className="space-y-1 text-xs">
-              <div className="flex justify-between text-sm sm:text-base font-bold text-[#FAF7F0]">
-                <span className="font-serif">Total</span>
-                <span className="text-[#D4AF37] font-mono tabular-nums">
-                  RD$ {finalTotal.toLocaleString()}
-                </span>
-              </div>
-            </div>
-
             {step === 'cart' ? (
               <div className="space-y-2">
                 <a
