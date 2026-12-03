@@ -237,8 +237,8 @@ export default function App() {
   };
 
   const handleSelectPerfumeById = (perfumeId: string) => {
-    // Buscamos en el catálogo visible (sin presentaciones agotadas).
-    const found = catalogPerfumes.find((p) => p.id === perfumeId);
+    // Buscamos en el catálogo visible o en el respaldo de galería.
+    const found = searchablePerfumes.find((p) => p.id === perfumeId);
     if (found) {
       setSelectedPerfume(found);
     }

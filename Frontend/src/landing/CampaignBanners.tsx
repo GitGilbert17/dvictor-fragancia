@@ -99,7 +99,7 @@ export const CampaignBanners: React.FC<CampaignBannersProps> = ({
                       {notesLine(perfume)}
                     </p>
 
-                    {defaultSize?.priceDOP && (
+                    {defaultSize && defaultSize.priceDOP > 0 && (
                       <div className="mt-2 text-xs font-sans text-[#FAF7F0]">
                         <span className="text-[#888] text-[10px] uppercase tracking-wider mr-1">Presentación {defaultSize.ml} ml:</span>
                         <span className="font-bold text-[#D4AF37] text-sm tabular-nums">RD$ {defaultSize.priceDOP.toLocaleString()}</span>
