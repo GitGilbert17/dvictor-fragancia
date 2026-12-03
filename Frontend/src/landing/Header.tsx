@@ -83,14 +83,6 @@ export const Header: React.FC<HeaderProps> = ({
             Inicio
           </button>
           <button
-            onClick={() => handleNavClick('catalogo')}
-            className={`whitespace-nowrap shrink-0 transition-colors py-1 ${
-              activeTab === 'catalogo' ? 'text-[#D4AF37]' : 'text-[#B8B8B8] hover:text-[#FAF7F0]'
-            }`}
-          >
-            Catálogo
-          </button>
-          <button
             onClick={() => handleNavClick('destacados')}
             className="whitespace-nowrap shrink-0 text-[#B8B8B8] hover:text-[#D4AF37] transition-colors py-1 flex items-center gap-1 cursor-pointer"
           >
@@ -149,14 +141,6 @@ export const Header: React.FC<HeaderProps> = ({
             }`}
           >
             Inicio
-          </button>
-          <button
-            onClick={() => handleNavClick('catalogo')}
-            className={`block w-full text-left py-3 px-2 rounded transition-colors ${
-              activeTab === 'catalogo' ? 'text-[#D4AF37] bg-[#141414]' : 'text-[#FAF7F0]'
-            }`}
-          >
-            Catálogo Completo
           </button>
           <button
             onClick={() => handleNavClick('destacados')}

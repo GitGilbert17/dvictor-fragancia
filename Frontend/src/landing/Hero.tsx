@@ -238,15 +238,6 @@ export const Hero: React.FC<HeroProps> = ({
                 <Sparkles className="w-4 h-4 text-[#050505] shrink-0" />
                 <span>Destacados del Mes</span>
               </button>
-
-              <button
-                type="button"
-                onClick={onShopClick}
-                className="btn-impact w-full sm:w-auto text-center px-6 sm:px-8 py-3.5 bg-[#050505]/75 hover:bg-[#FAF7F0] hover:text-[#050505] text-[#FAF7F0] border border-[#FAF7F0]/60 hover:border-[#FAF7F0] font-sans text-xs uppercase tracking-[0.2em] font-semibold rounded transition-all duration-300 cursor-pointer backdrop-blur-sm hover:-translate-y-0.5"
-                aria-label="Explorar todo el catálogo de fragancias"
-              >
-                Ver Catálogo
-              </button>
             </div>
           </div>
         </div>

@@ -25,6 +25,31 @@ const IMAGE_FILES = [
 
 const imageUrl = (file: string) => `/assets/Img/${encodeURI(file)}`;
 
+export const GALLERY_PERFUMES: Perfume[] = IMAGE_FILES.map((file) => {
+  const name = file.replace(/\.(jpe?g|png|webp)$/i, '');
+  return {
+    id: `gallery-${file}`,
+    name,
+    house: 'D’ Victor Fragancias',
+    gender: 'Unisex',
+    category: 'Nicho',
+    family: 'Amaderada',
+    concentration: 'Eau de Parfum',
+    description: `Fragancia ${name} disponible en D’ Victor Fragancias.`,
+    sizes: [{ ml: 100, priceDOP: 0, inStock: true }],
+    image: imageUrl(file),
+    topNotes: [],
+    heartNotes: [],
+    baseNotes: [],
+    longevity: '8+ horas',
+    sillage: 'Moderada',
+    bestOccasion: 'Todo uso',
+    rating: 5,
+    reviewsCount: 0,
+    batchCodeExample: 'DV-001',
+  };
+});
+
 interface ImageGalleryProps {
   perfumes?: Perfume[];
   onAddToCart?: (perfume: Perfume, sizeMl: number, priceDOP: number) => void;

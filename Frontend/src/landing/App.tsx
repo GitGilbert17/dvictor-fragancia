@@ -30,7 +30,7 @@ import { CartDrawer } from './CartDrawer';
 import { SearchModal } from './SearchModal';
 import { OrderConfirmationModal } from './OrderConfirmationModal';
 import { Footer } from './Footer';
-import { ImageGallery } from './ImageGallery';
+import { ImageGallery, GALLERY_PERFUMES } from './ImageGallery';
 import { productService } from '../services/productService';
 import { realtime } from '../services/realtimeService';
 import { Perfume, CartItem, CheckoutFormData, OrderItem } from '../types';
@@ -270,10 +270,23 @@ export default function App() {
     }
   };
 
-  // Listas dinámicas del inicio: salen únicamente del catálogo administrado
-  // en el Panel Admin. `featuredList` = perfumes marcados como destacados.
-  // Usamos `catalogPerfumes` para no mostrar presentaciones sin stock.
-  const featuredList = catalogPerfumes.filter((p) => p.isBestseller);
+  const searchablePerfumes = useMemo(
+    () => (catalogPerfumes.length > 0 ? catalogPerfumes : GALLERY_PERFUMES),
+    [catalogPerfumes]
+  );
+
+  // Listas dinámicas del inicio: si hay destacados del Panel Admin los usa;
+  // si no hay, selecciona 4 fragancias al azar para la sección Destacados del Mes.
+  const featuredList = useMemo(() => {
+    const bestsellers = catalogPerfumes.filter((p) => p.isBestseller);
+    if (bestsellers.length > 0) return bestsellers;
+    const pool = [...searchablePerfumes];
+    for (let i = pool.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    return pool.slice(0, 4);
+  }, [catalogPerfumes, searchablePerfumes]);
 
   // ── LANDING PAGE PÚBLICA DEL CLIENTE ─────────────────────────────────────
   // Orden visual: Header → contenido según pestaña (Inicio/Catálogo) → Footer → modales.
@@ -380,7 +393,7 @@ export default function App() {
       <SearchModal
         isOpen={isSearchOpen}
         onClose={() => setIsSearchOpen(false)}
-        perfumes={catalogPerfumes}
+        perfumes={searchablePerfumes}
         onSelectPerfume={(perfume) => setSelectedPerfume(perfume)}
       />
 
