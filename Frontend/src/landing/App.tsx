@@ -83,17 +83,17 @@ export default function App() {
 
   useEffect(() => {
     loadPerfumes();
+  }, []);
 
-    // Sincronización en tiempo real: si un administrador edita un perfume,
-    // actualiza el precio, cambia el stock o la disponibilidad, la Landing Page
-    // y el catálogo se refrescan automáticamente para el cliente.
-    // Solo se suscribe — el realtimeService gestiona los reintentos SSE.
+  // Sincronización en tiempo real: solo se conecta al SSE si el backend respondió,
+  // evitando errores de conexión en consola cuando se ejecuta solo el frontend.
+  useEffect(() => {
+    if (!backendAvailable) return;
     const unsubscribe = realtime.on('products_updated', () => {
       loadPerfumes();
     });
-
     return () => unsubscribe();
-  }, []);
+  }, [backendAvailable]);
 
   // Al abrir la bolsa, refrescamos el catálogo SOLO si el backend está disponible
   useEffect(() => {
