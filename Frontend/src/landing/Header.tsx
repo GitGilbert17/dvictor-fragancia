@@ -44,15 +44,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleNavClick = (sectionOrTab: string) => {
-    if (sectionOrTab === 'catalogo') {
+    if (sectionOrTab === 'catalogo' || sectionOrTab === 'destacados') {
       onNavigate(sectionOrTab);
-    } else if (onScrollToSection && sectionOrTab === 'destacados') {
-      if (activeTab !== 'inicio') {
-        onNavigate('inicio');
-        setTimeout(() => onScrollToSection(sectionOrTab), 150);
-      } else {
-        onScrollToSection(sectionOrTab);
-      }
     } else {
       onNavigate('inicio');
     }
@@ -83,8 +76,18 @@ export const Header: React.FC<HeaderProps> = ({
             Inicio
           </button>
           <button
+            onClick={() => handleNavClick('catalogo')}
+            className={`whitespace-nowrap shrink-0 transition-colors py-1 cursor-pointer ${
+              activeTab === 'catalogo' ? 'text-[#D4AF37]' : 'text-[#B8B8B8] hover:text-[#FAF7F0]'
+            }`}
+          >
+            Catálogo
+          </button>
+          <button
             onClick={() => handleNavClick('destacados')}
-            className="whitespace-nowrap shrink-0 text-[#B8B8B8] hover:text-[#D4AF37] transition-colors py-1 flex items-center gap-1 cursor-pointer"
+            className={`whitespace-nowrap shrink-0 transition-colors py-1 flex items-center gap-1 cursor-pointer ${
+              activeTab === 'destacados' ? 'text-[#D4AF37]' : 'text-[#B8B8B8] hover:text-[#D4AF37]'
+            }`}
           >
             <span>Destacados del Mes</span>
           </button>
@@ -143,8 +146,18 @@ export const Header: React.FC<HeaderProps> = ({
             Inicio
           </button>
           <button
+            onClick={() => handleNavClick('catalogo')}
+            className={`block w-full text-left py-3 px-2 rounded transition-colors ${
+              activeTab === 'catalogo' ? 'text-[#D4AF37] bg-[#141414]' : 'text-[#FAF7F0]'
+            }`}
+          >
+            Catálogo
+          </button>
+          <button
             onClick={() => handleNavClick('destacados')}
-            className="block w-full text-left py-3 px-2 rounded text-[#B8B8B8] hover:text-[#D4AF37] transition-colors"
+            className={`block w-full text-left py-3 px-2 rounded transition-colors ${
+              activeTab === 'destacados' ? 'text-[#D4AF37] bg-[#141414]' : 'text-[#B8B8B8] hover:text-[#D4AF37]'
+            }`}
           >
             Destacados del Mes
           </button>

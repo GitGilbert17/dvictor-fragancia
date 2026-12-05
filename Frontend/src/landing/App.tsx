@@ -307,54 +307,31 @@ export default function App() {
       <main className="flex-1">
         {activeTab === 'inicio' && (
           <div key={`inicio-${tabKey}`} className="page-transition-enter">
-            {/* 1. Inicio (Hero): fondo Wildcard permanente + slider de perfumes
-                DESTACADOS del catálogo cuando los hay. */}
+            {/* 1. Inicio (Hero): vista principal limpia */}
             <Hero
               featuredPerfumes={featuredList}
               onShopClick={() => handleNavigate('catalogo')}
-              onExploreFeatured={() => handleScrollToSection('destacados')}
+              onExploreFeatured={() => handleNavigate('destacados')}
             />
+          </div>
+        )}
 
-            {/* 2. Fragancias Destacadas: todos los perfumes marcados como destacados,
-                con el mismo formato de tarjeta grande y su enlace a WhatsApp. */}
-            {featuredList.length > 0 && (
-              <div id="destacados" className="scroll-mt-20">
-                <CampaignBanners
-                  perfumes={featuredList}
-                  onSelectPerfumeById={handleSelectPerfumeById}
-                  onAddToCart={handleAddToCart}
-                />
-              </div>
-            )}
-
-            {/* 3. Carrusel de Catálogo: muestra todo el catálogo.
-                "Ver Todo" lleva a la pestaña Catálogo del nav. */}
-            {catalogPerfumes.length > 0 && (
-              <div id="catalogo-carousel">
-                <PerfumeCarousel
-                  title="Catálogo"
-                  subtitle="Todas Nuestras Fragancias"
-                  perfumes={catalogPerfumes}
-                  onSelectPerfume={(perfume) => setSelectedPerfume(perfume)}
-                  onAddToCart={handleAddToCart}
-                  onSeeMore={() => handleNavigate('catalogo')}
-                  enableScrollReveal={true}
-                />
-              </div>
-            )}
-
-            <ImageGallery
-              perfumes={catalogPerfumes}
-              onAddToCart={handleAddToCart}
-            />
-
+        {activeTab === 'destacados' && (
+          <div key={`destacados-${tabKey}`} className="page-transition-enter pt-4">
+            <div id="destacados" className="scroll-mt-20">
+              <CampaignBanners
+                perfumes={featuredList}
+                onSelectPerfumeById={handleSelectPerfumeById}
+                onAddToCart={handleAddToCart}
+              />
+            </div>
           </div>
         )}
 
         {activeTab === 'catalogo' && (
           <div key={`catalogo-${tabKey}`} className="page-transition-enter pt-4">
             <Catalog
-              perfumes={catalogPerfumes}
+              perfumes={searchablePerfumes}
               onSelectPerfume={(perfume) => setSelectedPerfume(perfume)}
               onAddToCart={handleAddToCart}
             />
