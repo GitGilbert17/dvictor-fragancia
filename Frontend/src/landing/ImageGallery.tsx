@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Check } from 'lucide-react';
 import { Reveal } from '../components/Reveal';
-import { Perfume } from '../types';
+import { Perfume, Gender } from '../types';
 
 const IMAGE_FILES = [
   'Asad Bourbon.jpg',
@@ -25,13 +25,33 @@ const IMAGE_FILES = [
 
 const imageUrl = (file: string) => `/assets/Img/${encodeURI(file)}`;
 
+const GENDER_BY_FILE: Record<string, Gender> = {
+  'Asad Bourbon.jpg': 'Hombre',
+  'Carolina Herrera 212 VIP Black NYC.jpg': 'Hombre',
+  'French Avenue Atlantis Extrait.jpg': 'Hombre',
+  'Game of Spades Ruby.jpg': 'Hombre',
+  'Game of Spades Wildcard.jpg': 'Hombre',
+  'Hawas Atlantis.jpg': 'Hombre',
+  'Odyssey MandarinSky.jpg': 'Hombre',
+  'Stallion 53.jpg': 'Hombre',
+  'Paris Corner Khair Felicity.jpg': 'Mujer',
+  'French Avenue Irida Extrait.jpg': 'Unisex',
+  'Game of Spades Rouge.jpg': 'Unisex',
+  'Game of Spades Royale.jpg': 'Unisex',
+  'Lataffa Pride Art of Nature.jpg': 'Unisex',
+  'Marshmellow Blush.jpg': 'Unisex',
+  'Odyssey Aqua.jpg': 'Unisex',
+  'Vulcan Baie.jpg': 'Unisex',
+  'Vulcan Sable.jpg': 'Unisex',
+};
+
 export const GALLERY_PERFUMES: Perfume[] = IMAGE_FILES.map((file) => {
   const name = file.replace(/\.(jpe?g|png|webp)$/i, '');
   return {
     id: `gallery-${file}`,
     name,
     house: 'D’ Victor Fragancias',
-    gender: 'Unisex',
+    gender: GENDER_BY_FILE[file] || 'Unisex',
     category: 'Nicho',
     family: 'Amaderada',
     concentration: 'Eau de Parfum',
