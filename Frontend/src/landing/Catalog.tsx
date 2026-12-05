@@ -483,7 +483,7 @@ export const Catalog: React.FC<CatalogProps> = ({
                                           ? 'bg-[#D4AF37] text-[#050505] font-bold shadow-sm ring-1 ring-[#FFD76A]'
                                           : 'bg-[#181818] border border-[#2e2e2e] text-[#B8B8B8] hover:border-[#D4AF37]/50 hover:text-[#FAF7F0]'
                                       }`}
-                                      title={`Seleccionar ${s.ml} ml - RD$ ${s.priceDOP.toLocaleString()}`}
+                                      title={`Seleccionar ${s.ml} ml`}
                                     >
                                       {s.ml} ml
                                     </button>
@@ -493,14 +493,11 @@ export const Catalog: React.FC<CatalogProps> = ({
                             </div>
                           </div>
 
-                          {/* Price & Add to Cart Button */}
+                          {/* Presentation & Add to Cart Button */}
                           <div className="pt-3 border-t border-[#1f1f1f] flex items-center justify-between gap-2">
                             <div className="flex flex-col shrink-0">
-                              <span className="text-[9px] uppercase tracking-wider text-[#888] font-sans">
+                              <span className="text-[11px] uppercase tracking-wider text-[#B8B8B8] font-sans font-semibold">
                                 {currentSize.ml} ml
-                              </span>
-                              <span className="font-sans font-bold text-sm sm:text-base text-[#FAF7F0] tabular-nums">
-                                RD$ {currentSize.priceDOP.toLocaleString()}
                               </span>
                             </div>
 
